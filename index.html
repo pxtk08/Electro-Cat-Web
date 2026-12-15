@@ -19,7 +19,7 @@
 <meta name="theme-color" id="tc" content="#090a0e">
 <meta name="color-scheme" content="dark">
 <!-- CSP: nếu file tải nằm ở domain khác, thêm domain đó vào connect-src -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; frame-src https://www.youtube.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; object-src 'none'; base-uri 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Electro Cat Archive","description":"Teleport files for Unicore (Genshin Impact). Select region, download .zip, and import into the app.","author":{"@type":"Person","name":"pxtk.08"},"inLanguage":["vi","en","ru","pt","zh","ja"]}</script>
 <link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/pxtk08/Electro-Cat-Web/main/icon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,7 +153,6 @@ body.menu-open .bgm-dock{opacity:0;pointer-events:none;transform:scale(.92)}
 .bgm-top small{font-size:10.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bgm-by{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--mute);text-decoration:none;transition:color .14s ease}
 .bgm-by:hover{color:#fff}
-.bgm-yt{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:.001;pointer-events:none;border:0;z-index:-1}
 .bgm-vol-r{display:flex;align-items:center;gap:7px;padding-left:10px;border-left:1px solid rgba(255,255,255,.08)}
 .bgm-vol-r svg{width:13px;height:13px;color:var(--mute);flex-shrink:0}
 .bgm-vol{width:66px;-webkit-appearance:none;appearance:none;height:3.5px;border-radius:999px;background:rgba(255,255,255,.16);outline:none;cursor:pointer}
@@ -776,9 +775,10 @@ textarea.fi.drop{border-color:var(--accent)}
   <svg class="vinyl-arm" viewBox="0 0 20 30" fill="none" aria-hidden="true"><circle cx="15" cy="5" r="2.6" fill="#d8dce6" stroke="#090b10" stroke-width="1"/><path d="M15 6.8L13.2 21.5L9.5 25.5" stroke="#e4e7ef" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.5" y="24.2" width="4.4" height="2.4" rx=".8" transform="rotate(-38 8.7 25.4)" fill="#fff"/></svg>
  </button>
  <div class="bgm-body">
-  <div class="bgm-info"><div class="bgm-top"><b>bye (slowed)</b><small id="bgm-st">Off</small></div><a class="bgm-by" href="https://youtu.be/7Xqon20TlH4" target="_blank" rel="noopener">Altare · YouTube ↗</a></div>
+  <div class="bgm-info"><div class="bgm-top"><b>bye (slowed)</b><small id="bgm-st">Off</small></div><a class="bgm-by" href="https://youtu.be/7Xqon20TlH4" target="_blank" rel="noopener">Altare ↗</a></div>
   <div class="bgm-vol-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7"/></svg><input class="bgm-vol" id="bgm-vol" type="range" min="0" max="100" value="35" aria-label="Âm lượng"></div>
  </div>
+ <audio id="bgm" src="audio/bye-slowed.mp3" loop preload="none"></audio>
 </aside>
 <script>
 /* ====== ĐA NGÔN NGỮ GIAO DIỆN (vi, en, ru, pt) ======
@@ -1993,87 +1993,51 @@ window.addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(onScro
   const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left).toFixed(1)+"px");c.style.setProperty("--my",(e.clientY-r.top).toFixed(1)+"px");
  },{passive:true});
 })();
-/* Ambient BGM via official YouTube IFrame API (lazy-loaded on interaction, smooth fade, persisted volume) */
+/* Ambient BGM via local HTML5 audio (zero ads, smooth fade, persisted volume) */
 (function(){
- const YT_ID="7Xqon20TlH4",YT_OR="https://www.youtube.com";
- const b=$("bgm-btn"),w=$("bgm-wrap"),st=$("bgm-st"),v=$("bgm-vol");
- if(!b||!w||!v)return;
- let fr=null,yt=null,ready=false,want=false,apiL=false,curVol=0,vol=.35,fade=0;
- try{const sv=Number(localStorage.getItem("ec_vol"));if(Number.isFinite(sv)&&sv>=0&&sv<=1)vol=sv}catch(e){}
+ const a=$("bgm"),b=$("bgm-btn"),w=$("bgm-wrap"),st=$("bgm-st"),v=$("bgm-vol");
+ if(!a||!b||!w||!v)return;
+ let vol=.35,want=false,fadingOut=false,fade=0;
+ try{const raw=localStorage.getItem("ec_vol");if(raw!==null&&raw!==""){const sv=Number(raw);if(Number.isFinite(sv)&&sv>=0&&sv<=1)vol=sv}}catch(e){}
  v.value=String(Math.round(vol*100));
+ a.volume=0;
  const setSt=(on,msg)=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));if(st)st.textContent=msg||(on?"Playing":"Off")};
- const setVol=x=>{curVol=Math.max(0,Math.min(1,x));if(yt&&ready)try{yt.setVolume(Math.round(curVol*100))}catch(e){}};
  const fadeTo=(target,ms,done)=>{
   if(fade)cancelAnimationFrame(fade);
-  const from=curVol,t0=performance.now();
+  const from=a.volume,t0=performance.now();
   const step=now=>{
    const k=Math.min(1,(now-t0)/ms);
-   setVol(from+(target-from)*k);
+   a.volume=Math.max(0,Math.min(1,from+(target-from)*k));
    if(k<1)fade=requestAnimationFrame(step);else{fade=0;if(done)done()}
   };
   fade=requestAnimationFrame(step);
  };
- const loadApi=()=>{
-  if(apiL||window.YT&&window.YT.Player)return;
-  apiL=true;
-  const s=document.createElement("script");s.src=YT_OR+"/iframe_api";s.async=true;
-  document.head.appendChild(s);
- };
- const attach=()=>{
-  if(yt||!fr||!(window.YT&&window.YT.Player))return;
-  yt=new window.YT.Player(fr,{
-   events:{
-    onReady:ev=>{
-     ready=true;
-     try{ev.target.unMute()}catch(e){}
-     if(want){
-      setVol(0);try{ev.target.playVideo()}catch(e){}
-      fadeTo(vol,450);
-     }else{setVol(0);try{ev.target.pauseVideo()}catch(e){}}
-    },
-    onStateChange:ev=>{
-     const ps=ev.data;
-     if(ps===1){w.classList.remove("err");if(want)setSt(true,"Playing")}
-     else if(ps===3&&want){setSt(false,"Loading…")}
-     else if(ps===2){setSt(false,"Paused")}
-     else if(ps===0&&want){try{ev.target.seekTo(0,true);ev.target.playVideo()}catch(e){}}
-    },
-    onError:()=>{want=false;setSt(false,"Unavailable");w.classList.add("err")}
-   }
-  });
- };
- const prevReady=window.onYouTubeIframeAPIReady;
- window.onYouTubeIframeAPIReady=()=>{if(typeof prevReady==="function")prevReady();attach()};
- const mount=()=>{
-  if(fr)return;
-  loadApi();
-  fr=document.createElement("iframe");
-  fr.id="bgm-yt";fr.className="bgm-yt";fr.title="bye (slowed)";
-  fr.allow="autoplay; encrypted-media";fr.referrerPolicy="strict-origin-when-cross-origin";
-  fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;
-  const orig=/^https?:$/.test(location.protocol)?`&origin=${encodeURIComponent(location.origin)}`:"";
-  fr.src=`${YT_OR}/embed/${YT_ID}?enablejsapi=1&autoplay=1&loop=1&playlist=${YT_ID}&controls=0&playsinline=1&rel=0&iv_load_policy=3${orig}`;
-  document.body.appendChild(fr);
-  attach();
- };
- w.addEventListener("pointerenter",loadApi,{once:true,passive:true});
- w.addEventListener("focusin",loadApi,{once:true,passive:true});
+ w.addEventListener("pointerenter",()=>{if(a.preload==="none")a.preload="metadata"},{once:true,passive:true});
+ a.addEventListener("playing",()=>{w.classList.remove("err");if(want)setSt(true,"Playing")});
+ a.addEventListener("waiting",()=>{if(want)setSt(false,"Loading…")});
+ a.addEventListener("play",()=>{if(!want){want=true;fadingOut=false;a.volume=vol;setSt(true,"Playing")}});
+ a.addEventListener("pause",()=>{if(!fadingOut){want=false;if(fade){cancelAnimationFrame(fade);fade=0}setSt(false,"Paused")}fadingOut=false});
+ a.addEventListener("error",()=>{want=false;fadingOut=false;if(fade){cancelAnimationFrame(fade);fade=0}setSt(false,"Unavailable");w.classList.add("err")});
  b.onclick=()=>{
   w.classList.remove("err");
   want=!want;
   if(want){
+   fadingOut=false;
    setSt(false,"Loading…");
-   if(!fr){mount()}
-   else if(yt&&ready){try{yt.unMute();setVol(0);yt.playVideo()}catch(e){}fadeTo(vol,420)}
+   if(a.paused)a.volume=0;
+   const p=a.play();
+   if(p&&p.then)p.then(()=>{if(!want){a.pause();return}setSt(true,"Playing");fadeTo(vol,450)}).catch(()=>{if(!want)return;want=false;setSt(false,"Unavailable");w.classList.add("err")});
+   else{setSt(true,"Playing");fadeTo(vol,450)}
   }else{
+   fadingOut=true;
    setSt(false,"Paused");
-   if(yt&&ready)fadeTo(0,240,()=>{if(!want)try{yt.pauseVideo()}catch(e){}});
+   fadeTo(0,240,()=>{if(!want)a.pause();fadingOut=false});
   }
  };
  v.oninput=()=>{
   vol=Math.max(0,Math.min(1,Number(v.value)/100));
   if(fade){cancelAnimationFrame(fade);fade=0}
-  if(ready)setVol(vol);
+  if(want&&!a.paused)a.volume=vol;
   try{localStorage.setItem("ec_vol",vol.toFixed(2))}catch(e){}
  };
 })();
