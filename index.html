@@ -1200,7 +1200,7 @@ const SITE={server:"Electro Cat",repo:"pxtk08/Electro-Cat-App-Data",branch:"main
  path:"", /* điền đường dẫn thư mục tele của server, để trống sẽ hiện câu chung */
  gameVer:"", /* vd "6.1" -> mỗi file hiện chip "Game 6.1" */
  app:"https://github.com/pxtk08/Electro-Cat-App/releases/latest",appRepo:"pxtk08/Electro-Cat-App",appPage:"https://github.com/pxtk08/Electro-Cat-App",appShots:[] /* ảnh giao diện app: ["https://raw.githubusercontent.com/pxtk08/Electro-Cat-App/main/screens/1.png", ...] hoặc data:image/... */,discord:"https://discord.gg/yZXXvqutAS",form:"",github:"",video:"" /* điền link thật thì nút mới hiện; để trống hoặc còn "ten-..." thì tự ẩn */};
-const SHOTS=["screens/store.webp","screens/mondstadt.webp","screens/liyue.webp","screens/inazuma.webp"];
+const SHOTS=["screens/store.webp?v=114","screens/mondstadt.webp?v=114","screens/liyue.webp?v=114","screens/inazuma.webp?v=114"];
 /* Mã SHA-256 (tuỳ chọn): bọc dòng F(...) trong Object.assign(F(...),{sha:"<mã từ sha256sum>"}) -> hiện nút SHA-256 */
 const tx=s=>s==="path"&&SITE.path?SITE.path:(I18N[s]?tr(s):s);
 /* FAQ / Cập nhật đa ngôn ngữ: mỗi mục có thể có lang (ngôn ngữ bản gốc, mặc định vi) và i18n:{en:{...},ru:{...},pt:{...}}. Thiếu bản dịch thì hiện bản gốc. */
@@ -1690,18 +1690,18 @@ function appRel(){const put=r=>{document.querySelectorAll(".app-dl").forEach(a=>
  if(APPREL)return put(APPREL);if(!SITE.appRepo)return;
  fetch("https://api.github.com/repos/"+SITE.appRepo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{const a=(j.assets||[]).find(x=>/\.exe$/i.test(x.name));if(!a)return;APPREL={url:a.browser_download_url,tag:j.tag_name||"",mb:(a.size/1048576).toFixed(1)};put(APPREL)}).catch(()=>{})}
 const APP_SHOTS=[
- {u:"screens/inazuma.webp",ac:"#b58cff",k:"gal4k",t:"gal4t",p:"gal4p",reg:"Inazuma"},
- {u:"screens/mondstadt.webp",ac:"#5fd6c0",k:"gal2k",t:"gal2t",p:"gal2p",reg:"Mondstadt"},
- {u:"screens/liyue.webp",ac:"#f0b94d",k:"gal3k",t:"gal3t",p:"gal3p",reg:"Liyue"},
- {u:"screens/use-undo.webp",ac:"#b58cff",t:"app_f1t"},
- {u:"screens/uni-setup.webp",ac:"#b58cff",t:"app_tab_uni"},
- {u:"screens/store.webp",ac:"#b598ff",t:"app_f2t"},
- {u:"screens/specialties.webp",ac:"#60b4ff",t:"app_c3t"},
- {u:"screens/nodkrai.webp",ac:"#9fa8f2",t:"app_tab_nod"},
- {u:"screens/theme.webp",ac:"#5fd6c0",t:"app_tab_mond"},
- {u:"screens/sumeru.webp",ac:"#8fd14f",label:"Sumeru"},
- {u:"screens/fontaine.webp",ac:"#60b4ff",label:"Fontaine"},
- {u:"screens/natlan.webp",ac:"#ff8757",label:"Natlan"}
+ {u:"screens/inazuma.webp?v=114",ac:"#b58cff",k:"gal4k",t:"gal4t",p:"gal4p",reg:"Inazuma"},
+ {u:"screens/mondstadt.webp?v=114",ac:"#5fd6c0",k:"gal2k",t:"gal2t",p:"gal2p",reg:"Mondstadt"},
+ {u:"screens/liyue.webp?v=114",ac:"#f0b94d",k:"gal3k",t:"gal3t",p:"gal3p",reg:"Liyue"},
+ {u:"screens/use-undo.webp?v=114",ac:"#b58cff",t:"app_f1t"},
+ {u:"screens/uni-setup.webp?v=114",ac:"#b58cff",t:"app_tab_uni"},
+ {u:"screens/store.webp?v=114",ac:"#b598ff",t:"app_f2t"},
+ {u:"screens/specialties.webp?v=114",ac:"#60b4ff",t:"app_c3t"},
+ {u:"screens/nodkrai.webp?v=114",ac:"#9fa8f2",t:"app_tab_nod"},
+ {u:"screens/theme.webp?v=114",ac:"#5fd6c0",t:"app_tab_mond"},
+ {u:"screens/sumeru.webp?v=114",ac:"#8fd14f",label:"Sumeru"},
+ {u:"screens/fontaine.webp?v=114",ac:"#60b4ff",label:"Fontaine"},
+ {u:"screens/natlan.webp?v=114",ac:"#ff8757",label:"Natlan"}
 ];
 const GI={prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',zoom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 function gallery(sh){const n=sh.length,p2=v=>String(v).padStart(2,"0");
