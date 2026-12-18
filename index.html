@@ -21,7 +21,9 @@
 <!-- CSP: nếu file tải nằm ở domain khác, thêm domain đó vào connect-src -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://challenges.cloudflare.com https://electro-cat-gateway.lectro--at--ateway.workers.dev; object-src 'none'; base-uri 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Electro Cat Archive","description":"Teleport files for Unicore (Genshin Impact). Select region, download .zip, and import into the app.","author":{"@type":"Person","name":"pxtk.08"},"inLanguage":["vi","en","ru","pt","zh","ja"]}</script>
-<link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/pxtk08/Electro-Cat-Web/main/icon.ico">
+<link rel="icon" type="image/x-icon" href="icon.ico?v=2">
+<link rel="apple-touch-icon" href="ava-ec.jpg">
+<link rel="preconnect" href="https://electro-cat-gateway.lectro--at--ateway.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
@@ -867,6 +869,21 @@ textarea.fi.drop{border-color:var(--accent)}
 .ts-box{position:fixed;right:18px;bottom:18px;z-index:260}
 .ts-box.ask{padding:12px;border-radius:16px;background:rgba(16,17,24,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .dl[aria-busy="true"]{opacity:.6;pointer-events:none}
+.rel-notes{max-width:760px;margin:0 auto 28px;border-radius:18px;border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.028);overflow:hidden}
+.rel-notes summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;font-size:14px;font-weight:600;color:#fff}
+.rel-notes summary::-webkit-details-marker{display:none}
+.rel-notes summary .rn-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rel-notes .rn-tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(181,152,255,.16);color:#d7c8ff;border:1px solid rgba(181,152,255,.28)}
+.rel-notes .rn-dt{font-size:12.5px;font-weight:500;color:var(--mute)}
+.rel-notes .rn-chv{width:16px;height:16px;color:var(--mute);transition:transform .2s var(--ease-out);flex-shrink:0}
+.rel-notes[open] .rn-chv{transform:rotate(180deg)}
+.rel-notes .rn-bd{padding:0 18px 16px;border-top:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.65;color:var(--sub)}
+.rel-notes .rn-bd p,.rel-notes .rn-bd ul{margin:12px 0 0}
+.rel-notes .rn-bd ul{padding-left:18px}
+.rel-notes .rn-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gw-err{max-width:620px;margin:20px 0 28px}
+.gw-err p{margin:8px 0 16px;color:var(--sub);line-height:1.6;font-size:14.5px}
+.gw-err .hl{margin:0}
 </style>
 </head>
 <body>
@@ -1191,7 +1208,12 @@ discord_badge:[`Tham gia cộng đồng Discord`,`Join Discord Community`,`Пр�
 ab_cr:[`Tác giả & đóng góp`,`Credits`,`Авторы`,`Créditos`,`制作与贡献`,`クレジット`],
 ab_dis:[`Miễn trừ trách nhiệm`,`Disclaimer`,`Отказ от ответственности`,`Aviso legal`,`免责声明`,`免責事項`],
 rp_tpl:[`Mẫu gửi`,`Template`,`Шаблон`,`Modelo`,`模板`,`テンプレート`],
-rp_send:[`Gửi qua`,`Send via`,`Куда отправить`,`Enviar por`,`发送渠道`,`送信先`]
+rp_send:[`Gửi qua`,`Send via`,`Куда отправить`,`Enviar por`,`发送渠道`,`送信先`],
+app_wn:[`Có gì mới`,`What's new`,`Что нового`,`Novidades`,`更新内容`,`更新内容`],
+app_rel_gh:[`Xem bản phát hành`,`View release`,`Открыть релиз`,`Ver lançamento`,`查看发布页`,`リリースを見る`],
+gw_err_t:[`Không tải được danh sách file`,`Could not load file list`,`Не удалось загрузить список файлов`,`Não foi possível carregar a lista`,`无法加载文件列表`,`ファイル一覧を読み込めませんでした`],
+gw_err_p:[`Trình chặn quảng cáo hoặc mạng của bạn có thể đang chặn bước xác minh Cloudflare Turnstile. Hãy tạm tắt chặn cho challenges.cloudflare.com rồi bấm Thử lại, hoặc dùng Electro Cat App.`,`An ad blocker or network filter may be blocking Cloudflare Turnstile verification. Allow challenges.cloudflare.com and try again, or use Electro Cat App.`,`Блокировщик рекламы или сеть могут блокировать проверку Cloudflare Turnstile. Разрешите challenges.cloudflare.com и попробуйте снова, либо используйте Electro Cat App.`,`Um bloqueador de anúncios ou filtro de rede pode estar bloqueando a verificação Cloudflare Turnstile. Libere challenges.cloudflare.com e tente novamente, ou use o Electro Cat App.`,`广告拦截插件或网络过滤可能阻止了 Cloudflare Turnstile 验证。请放行 challenges.cloudflare.com 后重试，或直接使用 Electro Cat App。`,`広告ブロッカーやネットワーク制限が Cloudflare Turnstile の認証を遮断している可能性があります。challenges.cloudflare.com を許可して再試行するか、Electro Cat App をご利用ください。`],
+retry:[`Thử lại`,`Try again`,`Повторить`,`Tentar novamente`,`重试`,`再試行`]
 };
 const tr=(k,v)=>{const e=I18N[k];if(!e)return k;let x=e[UI_LANGS.indexOf(UL)]||e[1]||e[0];if(v)for(const a in v)x=x.split("{"+a+"}").join(v[a]);return x};
 /* ====== CHỈNH Ở ĐÂY ======
@@ -1346,7 +1368,7 @@ const li=f=>`<li><a class="t" href="#/r/${esc(fk(f))}"><span class="rgn">${esc(r
 function focusRow(k){const e=[...document.querySelectorAll("[data-row]")].find(x=>x.dataset.row===k);if(e){e.classList.add("hit");e.scrollIntoView({block:"center"})}}
 const pn=()=>"";
 /* ===== Chế độ quản trị: chỉ hiện khi có token GitHub hợp lệ; mọi thay đổi ghi thẳng vào repo ===== */
-const PV={};const PWH="c3588868b18ffbab5b415842461fa4e55adbb4cbcfb9e2b5016b5e2f35d92756";
+const PV={};
 let TOK="";try{TOK=sessionStorage.getItem("gt")||"";localStorage.removeItem("gt")}catch(e){}
 const ADM=()=>!!TOK,br=()=>encodeURIComponent(SITE.branch),gSL=g=>g.lang||"vi",gpath=g=>g.file||"Guide/"+g.slug+".md",gurl=g=>RAW+gpath(g)+"?r="+(g.rev||0)+(TOK?"&t="+Date.now():""),gT=g=>g.title,CYR={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"},
 /* Link đẹp theo tiêu đề: bỏ dấu, giữ chữ hoa, nối bằng dấu gạch: "Hướng Dẫn Sử Dụng File Teleport" -> "Huong-Dan-Su-Dung-File-Teleport" */
@@ -1377,15 +1399,8 @@ function admUI(){let p=$("apill");if(!TOK){if(p)p.remove();return}if(!p){p=docum
 const lines=x=>String(x).split(/\r?\n/).map(t=>t.trim()).filter(Boolean),today=()=>new Date().toISOString().slice(0,10);
 function adm(a,i){
  const run=(f,m)=>ct(f,m).then(()=>render()).catch(e=>alert(e.message)),need=(v,t)=>{if(!String(v).trim())throw new Error(t)};
- if(a==="login")return dlg("Đăng nhập quản trị",[{id:"pw",label:"Mật mã",type:"password"}],async v=>{
-  const t=v.pw.trim();need(t,"Nhập mật mã");
-  if(!(window.crypto&&crypto.subtle))throw new Error("Trình duyệt không hỗ trợ, hãy mở trang bằng https");
-  const wait=Number(sessionStorage.getItem("pwx")||0)-Date.now();if(wait>0)throw new Error("Thử lại sau "+Math.ceil(wait/1000)+" giây");
-  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(h!==PWH){const n=Number(sessionStorage.getItem("pwn")||0)+1;sessionStorage.setItem("pwn",n);if(n>=3)sessionStorage.setItem("pwx",Date.now()+30000*n);throw new Error("Sai mật mã")}
-  sessionStorage.removeItem("pwn");sessionStorage.removeItem("pwx");
-  setTimeout(()=>dlg("Nhập token",[{id:"tok",label:"Token GitHub",type:"password"}],async w=>{const k=w.tok.trim();need(k,"Nhập token");TOK=k;
-   try{const j=await gh("https://api.github.com/repos/"+SITE.repo);if(j.permissions&&!j.permissions.push)throw new Error("Token này không có quyền ghi vào repo");try{sessionStorage.setItem("gt",k)}catch(e){}}catch(e){TOK="";throw e}admUI()}),0)});
+ if(a==="login")return dlg("Đăng nhập quản trị",[{id:"tok",label:"Token GitHub (Contents: Read and write)",type:"password"}],async w=>{const k=w.tok.trim();need(k,"Nhập token");TOK=k;
+  try{const j=await gh("https://api.github.com/repos/"+SITE.repo);if(j.permissions&&!j.permissions.push)throw new Error("Token này không có quyền ghi vào repo");try{sessionStorage.setItem("gt",k)}catch(e){}}catch(e){TOK="";throw e}admUI()});
  if(a==="logout"){TOK="";try{localStorage.removeItem("gt");sessionStorage.removeItem("gt")}catch(e){}admUI();render();return}
  if(a==="faq-add")return dlg("Thêm câu hỏi",[LF("vi"),{id:"q",label:"Câu hỏi"},{id:"a",label:"Trả lời",type:"textarea",rows:12}],v=>{need(v.q,"Nhập câu hỏi");return ct(c=>c.faq.push({q:v.q.trim(),a:v.a.trim(),lang:v.lang}),"Thêm FAQ")},'Mẹo định dạng: Enter để xuống dòng, để trống một dòng để tách đoạn, bắt đầu dòng bằng "- " để tạo gạch đầu dòng, bọc **chữ** để in đậm.');
  if(a==="faq-edit"){const x=FAQ[i],sl=x.lang||"vi";return dlg("Sửa câu hỏi",[LF(sl),{id:"q",label:"Câu hỏi",value:fxs(x.q,sl)},{id:"a",label:"Trả lời",type:"textarea",rows:12,value:fxs(x.a,sl)}],v=>{need(v.q,"Nhập câu hỏi");return ct(c=>{c.faq[i]={...c.faq[i],q:v.q.trim(),a:v.a.trim(),lang:v.lang}},"Sửa FAQ")},"Mẹo định dạng: Enter để xuống dòng, để trống một dòng để tách đoạn, bắt đầu dòng bằng "- " để tạo gạch đầu dòng, bọc **chữ** để in đậm.<br>Sửa bản gốc không tự đổi các bản dịch. Muốn cập nhật bản dịch, đóng hộp này rồi bấm 🌐 Dịch.")}
@@ -1722,17 +1737,21 @@ function nf(){return `<h1>${tr("x_nf_t")}</h1><p class="lead">${tr("x_nf_p")}</p
 function route(){const h=CUR,P={faq:"faq",app:"app",files:"home",guide:"guide",report:"report",about:"about"};
  if(h.startsWith("edit/guide/")){let t=h.slice(11);try{t=decodeURIComponent(t)}catch(e){}return{p:"edit",s:t}}if(h.startsWith("guide/")){let t=h.slice(6);try{t=decodeURIComponent(t)}catch(e){}return{p:"post",s:t}}if(P[h])return{p:P[h]};if(h===""||h==="/")return{p:"intro"};
  if(h.startsWith("r/")){let t=h.slice(2);try{t=decodeURIComponent(t)}catch(e){}const i=ALL.findIndex(x=>x[0]===t.split("/")[0]);if(i>=0)return{p:"r",i,k:t.includes("/")?t:""}}return{p:"nf"}}
+const gwErrCard=()=>`<section class="ed-card gw-err"><h3>${esc(tr("gw_err_t"))}</h3><p>${esc(tr("gw_err_p"))}</p><div class="hl"><button class="go" type="button" data-mf-retry="1" style="border:0;cursor:pointer;font-family:inherit">${esc(tr("retry"))}</button><a class="gh" href="#/app">${esc(tr("app"))}</a></div></section>`;
 function home(){
  const act=ALL.filter(([id])=>cnt(id)),sn=ALL.filter(([id])=>!cnt(id)).map(a=>a[1]);
  const arr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+ if(!act.length&&MF_ERR)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1>`+gwErrCard()+foot();
+ if(!act.length&&MF_P)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1><p class="lead">${tr("x_loading")}</p>`+foot();
  return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1><p class="lead">${esc(tr("home_lead",{s:SITE.server}))}</p><div class="grid">${act.map(([id,n],i)=>`<a class="card" href="#/r/${id}" style="--rc:${RC[id]||"#fff"}" data-rc="${RC[id]||""}"><span class="cnum" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="rcard-ic" aria-hidden="true">${ricoEl(id)}</span><span class="cnm">${esc(n)}</span><em>${tr("nfiles",{n:cnt(id)})}</em><span class="card-go" aria-hidden="true">${arr}</span></a>`).join("")}</div>${sn.length?`<p class="soonline"><b>${tr("soon")}:</b> ${esc(sn.join(", "))}</p>`:""}`+foot();
 }
 function region(i,k){const [id,n]=ALL[i],all=FILES.filter(f=>f.region===id);
  const ff=k&&FILES.find(f=>fk(f)===k);if(ff&&ff.lang)LS[id]=ff.lang;
  const langs=LORD.filter(l=>all.some(f=>f.lang===l)),lang=langs.includes(LS[id])?LS[id]:langs.includes(UL)?UL:langs[0],g=langs.length?all.filter(f=>f.lang===lang):all;
  const lgBar=langs.length>1?`<div class="lg" role="group" aria-label="${tr("lang")}"><i class="lg-ind" aria-hidden="true"></i>${langs.map(l=>`<button class="seg${l===lang?" on":""}" data-lg="${l}" aria-pressed="${l===lang}">${esc(LANG[l])}</button>`).join("")}</div>`:"";
- let h=crumb("<a href=\"#/\">Kho File Tele</a>","<a href=\"#/files\">"+tr("files")+"</a>",esc(n))+`<div class="reg-hd"><div class="reg-id"><span class="rh-ic" style="--rc:${RC[id]||"#fff"}" aria-hidden="true">${ricoEl(id)}</span><div class="reg-tx"><h1>${esc(n)}</h1><p class="reg-sub">${all.length?tr("nfiles",{n:all.length})+(langs.length>1?" · "+tr("nlangs",{n:langs.length}):""):tr("nofiles")}</p></div></div>${lgBar}</div>`;
+ let h=crumb("<a href=\"#/\">Kho File Tele</a>","<a href=\"#/files\">"+tr("files")+"</a>",esc(n))+`<div class="reg-hd"><div class="reg-id"><span class="rh-ic" style="--rc:${RC[id]||"#fff"}" aria-hidden="true">${ricoEl(id)}</span><div class="reg-tx"><h1>${esc(n)}</h1><p class="reg-sub">${all.length?tr("nfiles",{n:all.length})+(langs.length>1?" · "+tr("nlangs",{n:langs.length}):""):(MF_P?tr("x_loading"):tr("nofiles"))}</p></div></div>${lgBar}</div>`;
  h+=RS(i);
+ if(!all.length&&MF_ERR)return h+gwErrCard()+foot();
  [...new Set(g.map(f=>f.kind))].sort((a,b)=>ko(a)-ko(b)).forEach((k,idx)=>{const s=g.filter(f=>f.kind===k);
   h+=`<section class="blk"><div class="bh"><div class="bh-l"><div class="bh-t"><span class="bnum">${String(idx+1).padStart(2,"0")}</span><h2>${esc(kn(k))}</h2></div>${I18N["kd_"+k]?`<p>${esc(tr("kd_"+k))}</p>`:""}</div>${s.length>1?'<button class="sa" type="button">'+tr("selall")+'</button>':""}</div>${s.map(f=>prow(f)).join("")}</section>`});
  return h+pn(i)+foot()}
@@ -1781,9 +1800,16 @@ function intro(){const have=ALL.filter(([id])=>cnt(id)),ds=FILES.map(f=>f.date).
 
 /* Lấy bản release mới nhất của app từ GitHub, gắn link tải .exe trực tiếp vào nút; lỗi thì giữ link trang releases */
 let APPREL=null;
-function appRel(){const put=r=>{document.querySelectorAll(".app-dl").forEach(a=>{if(r.url)a.href=r.url;if(r.tag&&!a.querySelector("small"))a.insertAdjacentHTML("beforeend"," <small>"+esc(r.tag)+(r.mb?" · "+r.mb+" MB":"")+"</small>")})};
+function renderAppRel(r){
+ const box=$("app-rel");if(!box||!r)return;
+ if(!r.body&&!r.sha){box.innerHTML="";return}
+ const bodyHtml=r.body?faqFmt(r.body.replace(/^#{1,4}\s+(.+)$/gm,"**$1**").slice(0,2400)):"";
+ const acts=(r.sha?`<button class="cp" type="button" data-h="${esc(r.sha)}" title="${esc(r.sha)}">SHA-256</button><a class="cp" href="https://www.virustotal.com/gui/file/${esc(r.sha)}" target="_blank" rel="noopener">VirusTotal ↗</a>`:"")+(r.htmlUrl?`<a class="cp" href="${esc(r.htmlUrl)}" target="_blank" rel="noopener">${esc(tr("app_rel_gh"))} ↗</a>`:"");
+ box.innerHTML=`<details class="rel-notes"><summary><span class="rn-l"><span>${esc(tr("app_wn"))}</span>${r.tag?`<span class="rn-tag">${esc(r.tag)}</span>`:""}${r.date?`<span class="rn-dt">${esc(fd(r.date))}</span>`:""}</span><svg class="rn-chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="rn-bd">${bodyHtml}${acts?`<div class="rn-act">${acts}</div>`:""}</div></details>`;
+}
+function appRel(){const put=r=>{document.querySelectorAll(".app-dl").forEach(a=>{if(r.url)a.href=r.url;if(r.tag&&!a.querySelector("small"))a.insertAdjacentHTML("beforeend"," <small>"+esc(r.tag)+(r.mb?" · "+r.mb+" MB":"")+"</small>")});renderAppRel(r)};
  if(APPREL)return put(APPREL);if(!SITE.appRepo)return;
- fetch("https://api.github.com/repos/"+SITE.appRepo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{const a=(j.assets||[]).find(x=>/\.exe$/i.test(x.name));if(!a)return;APPREL={url:a.browser_download_url,tag:j.tag_name||"",mb:(a.size/1048576).toFixed(1)};put(APPREL)}).catch(()=>{})}
+ fetch("https://api.github.com/repos/"+SITE.appRepo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{const a=(j.assets||[]).find(x=>/\.exe$/i.test(x.name));if(!a)return;const body=String(j.body||"").trim();const sha=String(a.digest||"").replace(/^sha256:/i,"")||((body.match(/\b[0-9a-f]{64}\b/i)||[])[0]||"");APPREL={url:a.browser_download_url,tag:j.tag_name||"",mb:(a.size/1048576).toFixed(1),date:String(j.published_at||"").slice(0,10),body,htmlUrl:j.html_url||SITE.app,sha};put(APPREL)}).catch(()=>{})}
 const APP_SHOTS=[
  {u:"screens/inazuma.webp?v=114",ac:"#b58cff",k:"gal4k",t:"gal4t",p:"gal4p",reg:"Inazuma"},
  {u:"screens/mondstadt.webp?v=114",ac:"#5fd6c0",k:"gal2k",t:"gal2t",p:"gal2p",reg:"Mondstadt"},
@@ -1848,7 +1874,7 @@ function appPage(){const dl=ok(SITE.app)?SITE.app:"";
  const spot4=`<article class="spot flip"><div class="spot-tx"><h3>${tr("app_c1t")}</h3><p>${tr("app_c1p")}</p><div class="spot-tabs" role="group"><button class="sp-tog on" type="button" data-sp="0" data-lbi="7" aria-pressed="true">${esc(tr("app_tab_nod"))}</button><button class="sp-tog" type="button" data-sp="1" data-lbi="8" aria-pressed="false">${esc(tr("app_tab_mond"))}</button></div></div><button class="spot-media" type="button" data-lb="7" aria-label="${esc(tr("app_c1t"))}"><img class="on" src="${APP_SHOTS[7].u}" alt="${esc(tr("app_tab_nod"))}" width="1164" height="750" loading="lazy" decoding="async"><img src="${APP_SHOTS[8].u}" alt="${esc(tr("app_tab_mond"))}" width="1164" height="750" loading="lazy" decoding="async"><span class="gz" aria-hidden="true">${GI.zoom}</span></button></article>`;
  const uic={sync:'<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="M20 11a8 8 0 0 0-14-4l-2 2M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"/>',zip:'<path d="M6 3h8l4 4v14H6V3z" fill="currentColor" fill-opacity=".15"/><path d="M14 3v5h4M10 11h2M10 14h2M10 17h2"/>'};
  const util=[["sync","app_u1t","app_u1p"],["zip","app_f3t","app_f3p"]].map(([k,tk,pk])=>`<div class="util-c"><i class="util-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${uic[k]}</svg></i><div class="util-tx"><b>${tr(tk)}</b><span>${tr(pk)}</span></div></div>`).join("");
- return crumb(`<a href="#/">${esc(SITE.server||"Electro Cat")}</a>`,esc(tr("app")))+`<section class="app-hero"><div class="app-mark"><img src="ava-ec.jpg" alt="" width="60" height="60" decoding="async"></div><h1>Electro Cat App</h1><p class="lead">${tr("app_lead")}</p><div class="iact">${btn}${ok(SITE.appPage)?`<a class="gh" href="${esc(SITE.appPage)}" target="_blank" rel="noopener">${tr("app_gh")} ↗</a>`:""}<a class="dc-link" href="#/files">${tr("enter")} →</a></div><p class="ifact">${tr("app_os")}</p></section>
+ return crumb(`<a href="#/">${esc(SITE.server||"Electro Cat")}</a>`,esc(tr("app")))+`<section class="app-hero"><div class="app-mark"><img src="ava-ec.jpg" alt="" width="60" height="60" decoding="async"></div><h1>Electro Cat App</h1><p class="lead">${tr("app_lead")}</p><div class="iact">${btn}${ok(SITE.appPage)?`<a class="gh" href="${esc(SITE.appPage)}" target="_blank" rel="noopener">${tr("app_gh")} ↗</a>`:""}<a class="dc-link" href="#/files">${tr("enter")} →</a></div><p class="ifact">${tr("app_os")}</p></section><div id="app-rel"></div>
  <section class="app-show">${gallery(heroShots)}</section>
  <h2 class="ih2">${tr("app_fh")}</h2><div class="spot-list">${spot1}${spot2}${spot3}${spot4}</div><div class="app-util">${util}</div>
  <div class="gst"><div class="gsc"><strong>6</strong><b>${esc(tr("gals1"))}</b><small>VI · EN · RU · PT · ZH · JA</small></div><div class="gsc"><strong>17</strong><b>${esc(tr("gals2"))}</b><small>${esc(tr("gals2s"))}</small></div><div class="gsc"><strong>24h</strong><b>${esc(tr("gals3"))}</b><small>${esc(tr("gals3s"))}</small></div></div>
@@ -2020,6 +2046,7 @@ document.addEventListener("click",e=>{const t=e.target;
  const c=t.closest(".cp[data-u]");if(c){const u=new URL(c.dataset.u,location.href).href,old=c.textContent;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent=tr("copied");okPop(c);lv(tr("copied2"));setTimeout(()=>c.textContent=old,1500)}).catch(()=>prompt("Link:",u));return}
  const g=t.closest(".seg[data-lg]");if(g){const cur=g.closest(".lg")?.querySelector(".seg.on");prevLg=cur?{l:cur.offsetLeft,t:cur.offsetTop,w:cur.offsetWidth,h:cur.offsetHeight}:null;LS[ALL[route().i][0]]=g.dataset.lg;try{localStorage.setItem("tl",JSON.stringify(LS))}catch(e){}SEL.clear();render();return}
  const a=t.closest(".sa");if(a){const bs=[...a.closest(".blk").querySelectorAll("input[data-k]")],on=!bs.every(x=>x.checked);let di=0;bs.forEach(x=>{const was=x.checked;x.checked=on;on?SEL.add(x.dataset.k):SEL.delete(x.dataset.k);const rw=x.closest(".row.pk");if(on&&!was&&rw){const d=Math.min(di*52,340);di++;if(d)setTimeout(()=>{if(x.checked)pulseRow(rw)},d);else pulseRow(rw)}else if(!on&&rw){clearTimeout(rw._pt);rw.classList.remove("pulse")}});syncBar();return}
+ if(t.closest("[data-mf-retry]")){MF_ERR="";MF_LOADED=false;TS_LOAD=null;GW_SESS=null;try{sessionStorage.removeItem("ec_ws")}catch(e){}ensureManifest();render();return}
  if(t.closest("#bx")){SEL.clear();document.querySelectorAll("input[data-k]").forEach(x=>x.checked=false);syncBar();return}
  if(t.closest("#bz"))dlZip()});
 const sq=$("sq"),sqClr=$("sq-clr");sq.oninput=()=>{q=sq.value.trim();if(sqClr)sqClr.hidden=!sq.value;render();if(q)scrollTo(0,0)};
@@ -2057,10 +2084,11 @@ if(ulBtn&&ulPop){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ulPop.classList.contains("on")){tgUl(false);ulBtn.focus()}});
 }
 const RER=()=>{if(route().p!=="edit")render()};
-let MF_LOADED=false,MF_P=null;
+let MF_LOADED=false,MF_P=null,MF_ERR="";
 function ensureManifest(){
  if(MF_LOADED||MF_P)return MF_P;
- MF_P=(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;MF_LOADED=true;try{localStorage.setItem("ec_manifest",JSON.stringify(m));localStorage.setItem("ec_manifest_at",String(Date.now()))}catch(e){}RER()}}).catch(e=>{console.error("[EC Manifest]",e);if(SITE.repo&&!FILES.length){FILES=[];RER();lv(tr("x_loadfail"))}}).finally(()=>{MF_P=null});
+ MF_ERR="";
+ MF_P=(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;MF_LOADED=true;MF_ERR="";try{localStorage.setItem("ec_manifest",JSON.stringify(m));localStorage.setItem("ec_manifest_at",String(Date.now()))}catch(e){}RER()}}).catch(e=>{console.error("[EC Manifest]",e);MF_ERR=(e&&e.message)||"error";if(SITE.repo&&!FILES.length){FILES=[];lv(tr("x_loadfail"))}RER()}).finally(()=>{MF_P=null});
  return MF_P;
 }
 try{
