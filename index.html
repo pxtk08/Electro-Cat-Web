@@ -19,7 +19,7 @@
 <meta name="theme-color" id="tc" content="#c8b8ff">
 <meta name="color-scheme" content="dark">
 <!-- CSP: nếu file tải nằm ở domain khác, thêm domain đó vào connect-src -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://electro-cat-gateway.lectro--at--ateway.workers.dev; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://challenges.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://challenges.cloudflare.com https://electro-cat-gateway.lectro--at--ateway.workers.dev; object-src 'none'; base-uri 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Electro Cat Archive","description":"Teleport files for Unicore (Genshin Impact). Select region, download .zip, and import into the app.","author":{"@type":"Person","name":"pxtk.08"},"inLanguage":["vi","en","ru","pt","zh","ja"]}</script>
 <link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/pxtk08/Electro-Cat-Web/main/icon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -864,8 +864,8 @@ textarea.fi.drop{border-color:var(--accent)}
   .bar{border-radius:20px;flex-wrap:wrap;padding:10px}.bar span{flex-basis:100%}.bar .dl,.bar .cp{flex:1;height:40px}
   .lb{padding:56px 12px 56px}.lb img{max-width:calc(100vw - 24px);max-height:70vh}
 }
-.ts-box{position:fixed;right:18px;bottom:18px;z-index:260;padding:12px;border-radius:16px;background:rgba(16,17,24,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.ts-box.idle{opacity:0;pointer-events:none;width:1px;height:1px;padding:0;border:0;overflow:hidden}
+.ts-box{position:fixed;right:18px;bottom:18px;z-index:260}
+.ts-box.ask{padding:12px;border-radius:16px;background:rgba(16,17,24,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .dl[aria-busy="true"]{opacity:.6;pointer-events:none}
 </style>
 </head>
@@ -903,7 +903,7 @@ textarea.fi.drop{border-color:var(--accent)}
 <div class="gr-bar" id="gr-bar" hidden><span class="gr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div class="gr-info"><span class="gr-lbl" id="gr-lbl">Đang đọc bài:</span><b class="gr-title" id="gr-title"></b></div><a class="gr-back" id="gr-back" href="#/guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span id="gr-btn-txt">Quay lại bài</span></a><button class="gr-close" id="gr-close" type="button" aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
 <div class="shell"><main id="main" tabindex="-1"><noscript><p class="lead" style="padding:48px 0">Trang này cần bật JavaScript để hiển thị danh sách file. Bạn có thể tải app tại <a href="https://github.com/pxtk08/Electro-Cat-App/releases/latest" style="color:var(--accent)">GitHub</a>.</p><p class="lead" lang="en">This page needs JavaScript to show the file list. You can download the app from <a href="https://github.com/pxtk08/Electro-Cat-App/releases/latest" style="color:var(--accent)">GitHub</a>.</p></noscript></main></div>
 <div class="bar" id="bar" aria-hidden="true" inert><span id="bn"></span><button class="cp" id="bx" type="button">Bỏ chọn</button><button class="dl" id="bz" type="button"></button></div>
-<div class="ts-box idle" id="cf-ts" aria-live="polite"></div>
+<div class="ts-box" id="cf-ts" aria-live="polite"></div>
 <aside class="bgm-dock" id="bgm-wrap" aria-label="Trình phát nhạc nền">
  <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="false" aria-label="Phát nhạc nền: bye (slowed)">
   <span class="vinyl-disc" aria-hidden="true"><img class="vinyl-lbl" src="https://i.ytimg.com/vi/7Xqon20TlH4/hqdefault.jpg" alt="" width="22" height="22" decoding="async" onerror="this.src='ava-ec.jpg'"><i class="vinyl-hole"></i></span>
@@ -1199,7 +1199,7 @@ const tr=(k,v)=>{const e=I18N[k];if(!e)return k;let x=e[UI_LANGS.indexOf(UL)]||e
  Tele, Thần Đồng, Mora là kind của từng vùng (giống app)   |   Zip "All … For All Regions": Other/<loại>/<file>; mục phụ khác (mora, material, boss, fishing, misc): Other/<loại>/<file>   |   Không chính thức: Unofficial/<nhóm>/<file>
  Thêm file = thêm một dòng F(vùng, loại, ngôn ngữ, tên file, tên hiển thị, số điểm, dung lượng, ngày, nhóm, ghi chú).
  Các dòng bên dưới chỉ là DỮ LIỆU MẪU, hãy thay bằng file thật. */
-const SITE={server:"Electro Cat",repo:"pxtk08/Electro-Cat-App-Data",branch:"main",dir:"",gateway:"https://electro-cat-gateway.lectro--at--ateway.workers.dev",turnstileKey:"0x4AAAAAAG1iewALmg8wfZu", /* gateway: URL Cloudflare Worker (vd https://electro-cat-gateway.<subd>.workers.dev); để trống sẽ đọc trực tiếp raw.githubusercontent.com */
+const SITE={server:"Electro Cat",repo:"pxtk08/Electro-Cat-App-Data",branch:"main",dir:"",gateway:"https://electro-cat-gateway.lectro--at--ateway.workers.dev",turnstileKey:"0x4AAAAAAG1iewALmg8wfZu-", /* gateway: URL Cloudflare Worker (vd https://electro-cat-gateway.<subd>.workers.dev); để trống sẽ đọc trực tiếp raw.githubusercontent.com */
  contact:"", /* vd "Liên hệ: Discord abc#1234" */
  path:"", /* điền đường dẫn thư mục tele của server, để trống sẽ hiện câu chung */
  gameVer:"", /* vd "6.1" -> mỗi file hiện chip "Game 6.1" */
@@ -1256,15 +1256,15 @@ function getTurnstileToken(){
  return loadTurnstile().then(ts=>new Promise((res,rej)=>{
   const box=$("cf-ts");if(!box)return rej(new Error("No widget container"));
   let done=false;
-  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);box.className="ts-box idle";ok?res(val):rej(val)};
+  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);box.className="ts-box";ok?res(val):rej(val)};
   const tm=setTimeout(()=>finish(false,new Error("Verification timeout")),25000);
   if(TS_WID!==null){try{ts.remove(TS_WID)}catch(e){}TS_WID=null}
-  box.innerHTML="";box.className="ts-box idle";
+  box.innerHTML="";box.className="ts-box";
   TS_WID=ts.render(box,{
    sitekey:SITE.turnstileKey,theme:"dark",appearance:"interaction-only",
    callback:tok=>finish(true,tok),
-   "before-interactive-callback":()=>{if(!done)box.className="ts-box"},
-   "after-interactive-callback":()=>{box.className="ts-box idle"},
+   "before-interactive-callback":()=>{if(!done)box.className="ts-box ask"},
+   "after-interactive-callback":()=>{box.className="ts-box"},
    "error-callback":code=>finish(false,new Error("Turnstile error "+code)),
    "expired-callback":()=>finish(false,new Error("Turnstile expired"))
   });
@@ -1311,7 +1311,7 @@ async function dlOneGw(mp,el){
   const u=map[mp];if(!u)throw new Error("Missing URL");
   const a=document.createElement("a");a.href=u;a.download=mp.split("/").pop()||"file.zip";
   document.body.appendChild(a);a.click();a.remove();
- }catch(e){lv(tr("x_loadfail"))}
+ }catch(e){console.error("[EC Gateway]",e);lv(tr("x_loadfail"));setBar(true);$("bn").textContent=tr("x_loadfail")+" ("+(e&&e.message||"error")+")";setTimeout(syncBar,5000)}
  finally{if(el)el.removeAttribute("aria-busy")}
 }
 const url=f=>f.url||RAW+[f.region,f.lang,f.kind,f.file].filter(Boolean).join("/");
