@@ -19,7 +19,7 @@
 <meta name="theme-color" id="tc" content="#c8b8ff">
 <meta name="color-scheme" content="dark">
 <!-- CSP: nếu file tải nằm ở domain khác, thêm domain đó vào connect-src -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://electro-cat-gateway.lectro--at--ateway.workers.dev; object-src 'none'; base-uri 'none'">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Electro Cat Archive","description":"Teleport files for Unicore (Genshin Impact). Select region, download .zip, and import into the app.","author":{"@type":"Person","name":"pxtk.08"},"inLanguage":["vi","en","ru","pt","zh","ja"]}</script>
 <link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/pxtk08/Electro-Cat-Web/main/icon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -864,6 +864,9 @@ textarea.fi.drop{border-color:var(--accent)}
   .bar{border-radius:20px;flex-wrap:wrap;padding:10px}.bar span{flex-basis:100%}.bar .dl,.bar .cp{flex:1;height:40px}
   .lb{padding:56px 12px 56px}.lb img{max-width:calc(100vw - 24px);max-height:70vh}
 }
+.ts-box{position:fixed;right:18px;bottom:18px;z-index:260;padding:12px;border-radius:16px;background:rgba(16,17,24,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ts-box.idle{opacity:0;pointer-events:none;width:1px;height:1px;padding:0;border:0;overflow:hidden}
+.dl[aria-busy="true"]{opacity:.6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -900,6 +903,7 @@ textarea.fi.drop{border-color:var(--accent)}
 <div class="gr-bar" id="gr-bar" hidden><span class="gr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div class="gr-info"><span class="gr-lbl" id="gr-lbl">Đang đọc bài:</span><b class="gr-title" id="gr-title"></b></div><a class="gr-back" id="gr-back" href="#/guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span id="gr-btn-txt">Quay lại bài</span></a><button class="gr-close" id="gr-close" type="button" aria-label="Đóng" title="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
 <div class="shell"><main id="main" tabindex="-1"><noscript><p class="lead" style="padding:48px 0">Trang này cần bật JavaScript để hiển thị danh sách file. Bạn có thể tải app tại <a href="https://github.com/pxtk08/Electro-Cat-App/releases/latest" style="color:var(--accent)">GitHub</a>.</p><p class="lead" lang="en">This page needs JavaScript to show the file list. You can download the app from <a href="https://github.com/pxtk08/Electro-Cat-App/releases/latest" style="color:var(--accent)">GitHub</a>.</p></noscript></main></div>
 <div class="bar" id="bar" aria-hidden="true" inert><span id="bn"></span><button class="cp" id="bx" type="button">Bỏ chọn</button><button class="dl" id="bz" type="button"></button></div>
+<div class="ts-box idle" id="cf-ts" aria-live="polite"></div>
 <aside class="bgm-dock" id="bgm-wrap" aria-label="Trình phát nhạc nền">
  <button class="bgm-btn" id="bgm-btn" type="button" aria-pressed="false" aria-label="Phát nhạc nền: bye (slowed)">
   <span class="vinyl-disc" aria-hidden="true"><img class="vinyl-lbl" src="https://i.ytimg.com/vi/7Xqon20TlH4/hqdefault.jpg" alt="" width="22" height="22" decoding="async" onerror="this.src='ava-ec.jpg'"><i class="vinyl-hole"></i></span>
@@ -1195,7 +1199,7 @@ const tr=(k,v)=>{const e=I18N[k];if(!e)return k;let x=e[UI_LANGS.indexOf(UL)]||e
  Tele, Thần Đồng, Mora là kind của từng vùng (giống app)   |   Zip "All … For All Regions": Other/<loại>/<file>; mục phụ khác (mora, material, boss, fishing, misc): Other/<loại>/<file>   |   Không chính thức: Unofficial/<nhóm>/<file>
  Thêm file = thêm một dòng F(vùng, loại, ngôn ngữ, tên file, tên hiển thị, số điểm, dung lượng, ngày, nhóm, ghi chú).
  Các dòng bên dưới chỉ là DỮ LIỆU MẪU, hãy thay bằng file thật. */
-const SITE={server:"Electro Cat",repo:"pxtk08/Electro-Cat-App-Data",branch:"main",dir:"", /* repo GitHub dạng "tenchu/tenrepo": trang tự đọc files.json và tải file từ raw.githubusercontent.com; dir = thư mục con chứa file (nếu có) */
+const SITE={server:"Electro Cat",repo:"pxtk08/Electro-Cat-App-Data",branch:"main",dir:"",gateway:"https://electro-cat-gateway.lectro--at--ateway.workers.dev",turnstileKey:"0x4AAAAAAG1iewALmg8wfZu", /* gateway: URL Cloudflare Worker (vd https://electro-cat-gateway.<subd>.workers.dev); để trống sẽ đọc trực tiếp raw.githubusercontent.com */
  contact:"", /* vd "Liên hệ: Discord abc#1234" */
  path:"", /* điền đường dẫn thư mục tele của server, để trống sẽ hiện câu chung */
  gameVer:"", /* vd "6.1" -> mỗi file hiện chip "Game 6.1" */
@@ -1231,7 +1235,85 @@ let FILES=[
 /* ========================= */
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kn=k=>I18N["k_"+k]?tr("k_"+k):k,cn=c=>{const x=CATS.find(a=>a[1]===c);return x?tr("c_"+x[0].replace(/-/g,"_")):c},pgl=p=>tr({post:"guide",edit:"guide",home:"files"}[p]||p),ko=k=>KORD.indexOf(k)+1||99,cnt=r=>FILES.filter(f=>f.region===r).length;
-const RAW=SITE.repo?"https://raw.githubusercontent.com/"+SITE.repo+"/"+SITE.branch+"/"+(SITE.dir?SITE.dir.replace(/^\/|\/$/g,"")+"/":""):"";
+const GW=(SITE.gateway||"").replace(/\/+$/,"");
+const RAW=GW?(GW+"/web/public/"):(SITE.repo?"https://raw.githubusercontent.com/"+SITE.repo+"/"+SITE.branch+"/"+(SITE.dir?SITE.dir.replace(/^\/|\/$/g,"")+"/":""):"");
+let GW_SESS=null,GW_SESS_P=null,TS_LOAD=null,TS_WID=null;
+try{const s=JSON.parse(sessionStorage.getItem("ec_ws")||"null");if(s&&s.session&&s.exp>Date.now()+30000)GW_SESS=s}catch(e){}
+function loadTurnstile(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(TS_LOAD)return TS_LOAD;
+ TS_LOAD=new Promise((res,rej)=>{
+  const s=document.createElement("script");
+  s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;
+  const tm=setTimeout(()=>rej(new Error("Turnstile timeout")),12000);
+  s.onload=()=>{clearTimeout(tm);window.turnstile?res(window.turnstile):rej(new Error("Turnstile unavailable"))};
+  s.onerror=()=>{clearTimeout(tm);TS_LOAD=null;rej(new Error("Turnstile blocked"))};
+  document.head.appendChild(s);
+ });
+ return TS_LOAD;
+}
+function getTurnstileToken(){
+ return loadTurnstile().then(ts=>new Promise((res,rej)=>{
+  const box=$("cf-ts");if(!box)return rej(new Error("No widget container"));
+  let done=false;
+  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);box.className="ts-box idle";ok?res(val):rej(val)};
+  const tm=setTimeout(()=>finish(false,new Error("Verification timeout")),25000);
+  if(TS_WID!==null){try{ts.remove(TS_WID)}catch(e){}TS_WID=null}
+  box.innerHTML="";box.className="ts-box idle";
+  TS_WID=ts.render(box,{
+   sitekey:SITE.turnstileKey,theme:"dark",appearance:"interaction-only",
+   callback:tok=>finish(true,tok),
+   "before-interactive-callback":()=>{if(!done)box.className="ts-box"},
+   "after-interactive-callback":()=>{box.className="ts-box idle"},
+   "error-callback":code=>finish(false,new Error("Turnstile error "+code)),
+   "expired-callback":()=>finish(false,new Error("Turnstile expired"))
+  });
+ }));
+}
+async function ensureGwSess(force){
+ if(!GW)return "";
+ if(!force&&GW_SESS&&GW_SESS.exp>Date.now()+30000)return GW_SESS.session;
+ if(force){GW_SESS=null;try{sessionStorage.removeItem("ec_ws")}catch(e){}}
+ if(GW_SESS_P)return GW_SESS_P;
+ GW_SESS_P=(async()=>{
+  const tok=await getTurnstileToken();
+  const r=await fetch(GW+"/web/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})});
+  if(!r.ok)throw new Error("Session HTTP "+r.status);
+  const d=await r.json();if(!d||!d.session)throw new Error("Invalid session");
+  GW_SESS=d;try{sessionStorage.setItem("ec_ws",JSON.stringify(d))}catch(e){}
+  return d.session;
+ })().finally(()=>{GW_SESS_P=null});
+ return GW_SESS_P;
+}
+async function gwFetch(path,opt,retried){
+ const sess=await ensureGwSess(!!retried);
+ const h={"X-EC-Web-Token":sess,...(opt&&opt.headers||{})};
+ const r=await fetch(GW+path,{cache:"no-cache",...opt,headers:h});
+ if(r.status===401&&!retried)return gwFetch(path,opt,true);
+ return r;
+}
+async function gwSign(paths){
+ const urls={};
+ for(let i=0;i<paths.length;i+=40){
+  const chunk=paths.slice(i,i+40);
+  const r=await gwFetch("/web/sign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paths:chunk})});
+  if(!r.ok)throw new Error("Sign HTTP "+r.status);
+  const d=await r.json();if(!d||!d.urls)throw new Error("Bad sign response");
+  Object.assign(urls,d.urls);
+ }
+ return urls;
+}
+async function dlOneGw(mp,el){
+ if(!mp)return;
+ if(el)el.setAttribute("aria-busy","true");
+ try{
+  const map=await gwSign([mp]);
+  const u=map[mp];if(!u)throw new Error("Missing URL");
+  const a=document.createElement("a");a.href=u;a.download=mp.split("/").pop()||"file.zip";
+  document.body.appendChild(a);a.click();a.remove();
+ }catch(e){lv(tr("x_loadfail"))}
+ finally{if(el)el.removeAttribute("aria-busy")}
+}
 const url=f=>f.url||RAW+[f.region,f.lang,f.kind,f.file].filter(Boolean).join("/");
 const FOLDER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1240,7 +1322,7 @@ const KDESC={tong:"Bản Unsplit: toàn bộ điểm của vùng gộp trong m�
 const NEW_DAYS=1,isNew=f=>{if(!f.date)return false;const[y,m,d]=String(f.date).split("-").map(Number),n=new Date(),a=new Date(y,m-1,d),b=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((b-a)/864e5);return k>=0&&k<=NEW_DAYS};
 function lv(t){const e=$("live");e.textContent="";setTimeout(()=>e.textContent=t,50)}
 const prow=(f,sl)=>{const k=url(f);return `<div class="row pk" data-row="${esc(fk(f))}" style="--rc:${RC[f.region]||"#fff"}"><label class="pl"><input type="checkbox" data-k="${esc(k)}"${SEL.has(k)?" checked":""}><span class="bx" aria-hidden="true"></span><div><h3>${esc(f.name)}</h3>${f.note?`<p>${esc(tx(f.note))}</p>`:""}<div class="meta">${isNew(f)?'<i class="nw">'+tr("new")+'</i>':""}${sl&&f.lang?`<i class="l">${esc(LANG[f.lang]||f.lang)}</i>`:""}${f.cat?`<i class="l">${esc(cn(f.cat))}</i>`:""}${f.pts?`<i>${f.pts} ${tr("pts")}</i>`:""}<i>${esc(f.size)}</i>${f.ver?`<i>${esc(f.ver)}</i>`:""}${f.gv?`<i>${esc(tr("game",{v:f.gv}))}</i>`:""}<i>${esc(fd(f.date))}</i></div></div></label>
-<div class="act"><a class="dl" href="${esc(k)}" download aria-label="${esc(tr("dlof",{n:f.name}))}">${tr("dl")}</a><button class="cp" data-u="${esc(k)}" aria-label="${esc(tr("cplk",{n:f.name}))}">${tr("link")}</button>${f.sha?`<button class="cp" data-h="${esc(f.sha)}" title="${esc(f.sha)}">SHA-256</button>`:""}</div></div>`};
+<div class="act"><a class="dl" href="${esc(k)}"${f.mpath?` data-mp="${esc(f.mpath)}"`:""} download aria-label="${esc(tr("dlof",{n:f.name}))}">${tr("dl")}</a><button class="cp" data-u="${esc(GW?("#/r/"+fk(f)):k)}" aria-label="${esc(tr("cplk",{n:f.name}))}">${tr("link")}</button>${f.sha?`<button class="cp" data-h="${esc(f.sha)}" title="${esc(f.sha)}">SHA-256</button>`:""}</div></div>`};
 const crumb=(...p)=>{p=p.slice(1);return p.length<2?"":`<nav class="crumb" aria-label="breadcrumb">${p.map((x,i)=>(i?"<span>/</span>":"")+x).join("")}</nav>`};
 const foot=()=>`<footer><div class="fl"><a href="#/guide">${tr("guide")}</a><a href="#/report">${esc(tr("report"))}</a><a href="#/about">${esc(tr("about"))}</a></div>${ok(SITE.contact)?esc(SITE.contact):""}${ADM()?"":`<button class="lk" type="button" data-ad="login" aria-label="${esc(tr("admin"))}" title="${esc(tr("admin"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`}</footer>`;
 const ok=u=>u&&!/ten-|\.\.\./.test(u),fd=d=>{const p=String(d||"").split("-");return["zh","ja"].includes(UL)?p.join("/"):p.reverse().join("/")},nz=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
@@ -1809,7 +1891,9 @@ async function dlZip(L){const list=L||[...SEL].map(u=>FILES.find(f=>url(f)===u))
  const tot=list.reduce((a,f)=>a+(f.bytes||0),0);if(tot>150*1048576){const msg=tr("x_zipbig",{n:Math.round(tot/1048576)});setBar(true);$("bn").textContent=msg;lv(msg);setTimeout(syncBar,5000);return}
  setBar(true);b.disabled=true;const items=[],bad=[];let n=0,i=0;
  const upd=()=>{$("bn").textContent=tr("zipping",{n,m:list.length});b.textContent=Math.round(n/list.length*100)+"%"};upd();
- const w=async()=>{while(i<list.length){const f=list[i++];try{const r=await fetch(url(f));if(!r.ok)throw 0;const data=new Uint8Array(await r.arrayBuffer());if(f.sha&&window.crypto&&crypto.subtle){const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");if(hx!==String(f.sha).toLowerCase())throw 0}items.push({name:fk(f),data,z:/\.zip$/i.test(f.file)?null:await deflate(data)})}catch(e){bad.push(f.name)}n++;upd()}};
+ let signedMap=null;
+ if(GW){try{signedMap=await gwSign(list.map(f=>f.mpath).filter(Boolean))}catch(e){$("bn").textContent=tr("x_zipfail",{l:""});lv(tr("x_loadfail"));b.disabled=false;setTimeout(syncBar,4000);return}}
+ const w=async()=>{while(i<list.length){const f=list[i++];try{const du=(signedMap&&f.mpath)?signedMap[f.mpath]:url(f);const r=await fetch(du);if(!r.ok)throw 0;const data=new Uint8Array(await r.arrayBuffer());if(f.sha&&window.crypto&&crypto.subtle){const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");if(hx!==String(f.sha).toLowerCase())throw 0}items.push({name:fk(f),data,z:/\.zip$/i.test(f.file)?null:await deflate(data)})}catch(e){bad.push(f.name)}n++;upd()}};
  await Promise.all(Array.from({length:Math.min(4,list.length)},w));
  if(items.length){const a=document.createElement("a");a.href=URL.createObjectURL(zipBlob(items));a.download=((ALL[route().i]||[])[0]||"kho")+"-tele.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  const bl=bad.slice(0,3).join(", ")+(bad.length>3?"…":""),msg=bad.length?(items.length?tr("x_zippart",{n:items.length,m:bad.length,l:bl}):tr("x_zipfail",{l:bl})):tr("done",{n:items.length});
@@ -1905,7 +1989,7 @@ function fromManifest(m){const day=String(m.version||"").slice(0,10),sib={},list
  list.forEach(x=>{const s=String(x.path).split("/"),d=s.slice(0,-1).join("/");(sib[d]=sib[d]||[]).push(s[s.length-1])});
  return list.map(x=>{const sg=String(x.path).split("/"),fn=sg[sg.length-1],c=classifyCtx(fn,sg[sg.length-2]||"",sib[sg.slice(0,-1).join("/")]||[]),kb=Math.max(1,Math.round((x.size||0)/1024));
   const un=c.err?{region:"Unofficial",kind:"Other",lang:"",note:"x_manote"}:{...c,note:""};
-  return{...un,file:(sg[0].toLowerCase()==="data"&&sg.length>1?sg.slice(1):sg).join("/"),name:fn.replace(/\.zip$/i,""),pts:+(x.pts??x.points??x.count)||0,size:kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB",bytes:x.size||0,date:String(x.updated||m.version||"").slice(0,10),cat:"",ver:"",gv:SITE.gameVer,sha:x.sha256||"",url:RAW+sg.map(encodeURIComponent).join("/")}})}
+  return{...un,mpath:String(x.path),file:(sg[0].toLowerCase()==="data"&&sg.length>1?sg.slice(1):sg).join("/"),name:fn.replace(/\.zip$/i,""),pts:+(x.pts??x.points??x.count)||0,size:kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB",bytes:x.size||0,date:String(x.updated||m.version||"").slice(0,10),cat:"",ver:"",gv:SITE.gameVer,sha:x.sha256||"",url:(GW?(GW+"/web/dl/"):RAW)+sg.map(encodeURIComponent).join("/")}})}
 let PILLNAV=false;
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".post a.ch-pill");if(!a||!/^#\//.test(a.getAttribute("href")||""))return;const R=route();if(R.p!=="post")return;const g=gfind(R.s);if(!g)return;setCurGuide(R.s,gT(g));PILLNAV=true;setTimeout(()=>{PILLNAV=false},400)},true);
 function go(h,push){if(!PILLNAV){try{sessionStorage.removeItem("ec_cg")}catch(e){}}PILLNAV=false;CUR=String(h).replace(/^#\/?/,"");SEL.clear();q="";$("sq").value="";if(push){try{history.pushState(null,"",h)}catch(e){}}render();if(!route().k)scrollTo(0,0);const h1=document.querySelector("#main h1");if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}}
@@ -1916,7 +2000,7 @@ document.addEventListener("change",e=>{const sl=e.target.closest("select[data-rs
 let rpAt=0;if($("rp"))$("rp").addEventListener("mouseenter",()=>{if($("rp").offsetWidth<200||matchMedia("(prefers-reduced-motion:reduce)").matches)rpAt=Date.now()});
 document.addEventListener("click",e=>{const t=e.target;
  const lk=t.closest('a[href^="#/"]');if(lk){e.preventDefault();if(lk.matches(".st-row[data-sh]")&&!matchMedia("(hover:hover) and (pointer:fine)").matches&&!lk.classList.contains("on")){pickSt(lk.dataset.sh,lk.dataset.lbi,lk);if(lk.dataset.rc)setHorizon(lk.dataset.rc);return}if(lk.closest(".rpl")&&e.detail&&Date.now()-rpAt<280)return;go(lk.getAttribute("href"),true);return}
- const dd=t.closest("a.dl[download]");if(dd&&new URL(dd.href,location.href).origin!==location.origin&&!/\.zip$/i.test(dd.href)){e.preventDefault();saveUrl(dd.href,decodeURIComponent(dd.href.split("/").pop()));return}
+ const dd=t.closest("a.dl[download]");if(dd){if(GW&&dd.dataset.mp){e.preventDefault();dlOneGw(dd.dataset.mp,dd);return}if(new URL(dd.href,location.href).origin!==location.origin&&!/\.zip$/i.test(dd.href)){e.preventDefault();saveUrl(dd.href,decodeURIComponent(dd.href.split("/").pop()));return}}
  const okPop=el=>{if(el&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:220,easing:"cubic-bezier(.23,1,.32,1)"})};
  const hc=t.closest("[data-h],[data-t]");if(hc){const v=hc.dataset.h||hc.dataset.t,old=hc.textContent;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{hc.textContent=tr("copied");okPop(hc);lv(tr("copied2"));setTimeout(()=>hc.textContent=old,1500)}).catch(()=>prompt(tr("x_copyp"),v));return}
  const c=t.closest(".cp[data-u]");if(c){const u=new URL(c.dataset.u,location.href).href,old=c.textContent;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent=tr("copied");okPop(c);lv(tr("copied2"));setTimeout(()=>c.textContent=old,1500)}).catch(()=>prompt("Link:",u));return}
@@ -1964,7 +2048,7 @@ try{
 }catch(e){}
 applyStatic();render();
 const RER=()=>{if(route().p!=="edit")render()};
-fetch(RAW+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;try{localStorage.setItem("ec_manifest",JSON.stringify(m))}catch(e){}RER()}}).catch(()=>{if(SITE.repo&&!FILES.length){FILES=[];RER();lv(tr("x_loadfail"))}});
+(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject()).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;try{localStorage.setItem("ec_manifest",JSON.stringify(m))}catch(e){}RER()}}).catch(()=>{if(SITE.repo&&!FILES.length){FILES=[];RER();lv(tr("x_loadfail"))}});
 fetch(RAW+"content.json?t="+Math.floor(Date.now()/60000),{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(c=>{applyContent(c);try{localStorage.setItem("ec_content",JSON.stringify(c))}catch(e){}RER()}).catch(()=>{GL=1;RER()});
 let topBtn=document.getElementById("top-btn");
 if(!topBtn){topBtn=document.createElement("button");topBtn.id="top-btn";topBtn.className="top-btn";topBtn.type="button";topBtn.setAttribute("aria-label",tr("scroll_top"));topBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>';topBtn.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});document.body.appendChild(topBtn)}
