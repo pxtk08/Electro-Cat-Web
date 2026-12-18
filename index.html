@@ -1226,7 +1226,7 @@ const F=(region,kind,lang,file,name,pts,size,date,cat,note)=>({region,kind,lang,
 const CATS=[["ruong","Rương"],["danh-quai","Đánh Quái"],["khieu-chien","Khiêu Chiến"],["tien-linh","Tiên Linh"],["giai-do","Giải Đố"]];
 const MON=l=>[F("Mondstadt","tong",l,"tong.json","Mondstadt - File tổng",0,"20 KB","2026-11-10","","Gộp toàn bộ điểm của vùng."),
  ...CATS.map(([f,c])=>F("Mondstadt","le",l,f+".json","Mondstadt - "+c,0,"5 KB","2026-11-10",c,""))];
-let FILES=[
+let FILES=(SITE.repo||SITE.gateway)?[]:[
  ...MON("vi"),
  ...MON("en"),
  F("Liyue","tong","vi","tong.json","Liyue - File tổng",0,"31 KB","2026-11-10","","Gộp toàn bộ điểm của vùng."),
@@ -1243,11 +1243,12 @@ function loadTurnstile(){
  if(window.turnstile)return Promise.resolve(window.turnstile);
  if(TS_LOAD)return TS_LOAD;
  TS_LOAD=new Promise((res,rej)=>{
+  const fail=msg=>{clearTimeout(tm);TS_LOAD=null;rej(new Error(msg))};
   const s=document.createElement("script");
   s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;
-  const tm=setTimeout(()=>rej(new Error("Turnstile timeout")),12000);
-  s.onload=()=>{clearTimeout(tm);window.turnstile?res(window.turnstile):rej(new Error("Turnstile unavailable"))};
-  s.onerror=()=>{clearTimeout(tm);TS_LOAD=null;rej(new Error("Turnstile blocked"))};
+  const tm=setTimeout(()=>fail("Turnstile timeout"),12000);
+  s.onload=()=>{if(window.turnstile){clearTimeout(tm);res(window.turnstile)}else fail("Turnstile unavailable")};
+  s.onerror=()=>fail("Turnstile blocked");
   document.head.appendChild(s);
  });
  return TS_LOAD;
@@ -1255,15 +1256,17 @@ function loadTurnstile(){
 function getTurnstileToken(){
  return loadTurnstile().then(ts=>new Promise((res,rej)=>{
   const box=$("cf-ts");if(!box)return rej(new Error("No widget container"));
-  let done=false;
-  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);box.className="ts-box";ok?res(val):rej(val)};
-  const tm=setTimeout(()=>finish(false,new Error("Verification timeout")),25000);
-  if(TS_WID!==null){try{ts.remove(TS_WID)}catch(e){}TS_WID=null}
+  let done=false,tm=null;
+  const cleanup=()=>{if(TS_WID!==null){try{ts.remove(TS_WID)}catch(e){}TS_WID=null}};
+  const finish=(ok,val)=>{if(done)return;done=true;clearTimeout(tm);box.className="ts-box";if(!ok)cleanup();ok?res(val):rej(val)};
+  const setTm=ms=>{clearTimeout(tm);tm=setTimeout(()=>finish(false,new Error("Verification timeout")),ms)};
+  setTm(25000);
+  cleanup();
   box.innerHTML="";box.className="ts-box";
   TS_WID=ts.render(box,{
    sitekey:SITE.turnstileKey,theme:"dark",appearance:"interaction-only",
    callback:tok=>finish(true,tok),
-   "before-interactive-callback":()=>{if(!done)box.className="ts-box ask"},
+   "before-interactive-callback":()=>{if(!done){box.className="ts-box ask";setTm(120000)}},
    "after-interactive-callback":()=>{box.className="ts-box"},
    "error-callback":code=>finish(false,new Error("Turnstile error "+code)),
    "expired-callback":()=>finish(false,new Error("Turnstile expired"))
@@ -1307,10 +1310,20 @@ async function dlOneGw(mp,el){
  if(!mp)return;
  if(el)el.setAttribute("aria-busy","true");
  try{
-  const map=await gwSign([mp]);
-  const u=map[mp];if(!u)throw new Error("Missing URL");
-  const a=document.createElement("a");a.href=u;a.download=mp.split("/").pop()||"file.zip";
+  const fObj=FILES.find(x=>x.mpath===mp);
+  const fetchSigned=async()=>{const map=await gwSign([mp]);const u=map[mp];if(!u)throw new Error("Missing URL");return fetch(u)};
+  let r=await fetchSigned();
+  if(r.status===403)r=await fetchSigned();
+  if(!r.ok)throw new Error("Download HTTP "+r.status);
+  const data=new Uint8Array(await r.arrayBuffer());
+  if(fObj&&fObj.sha&&window.crypto&&crypto.subtle){
+   const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");
+   if(hx!==String(fObj.sha).toLowerCase())throw new Error("SHA-256 mismatch");
+  }
+  const blobUrl=URL.createObjectURL(new Blob([data],{type:"application/zip"}));
+  const a=document.createElement("a");a.href=blobUrl;a.download=mp.split("/").pop()||"file.zip";
   document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
  }catch(e){console.error("[EC Gateway]",e);lv(tr("x_loadfail"));setBar(true);$("bn").textContent=tr("x_loadfail")+" ("+(e&&e.message||"error")+")";setTimeout(syncBar,5000)}
  finally{if(el)el.removeAttribute("aria-busy")}
 }
@@ -1322,7 +1335,7 @@ const KDESC={tong:"Bản Unsplit: toàn bộ điểm của vùng gộp trong m�
 const NEW_DAYS=1,isNew=f=>{if(!f.date)return false;const[y,m,d]=String(f.date).split("-").map(Number),n=new Date(),a=new Date(y,m-1,d),b=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((b-a)/864e5);return k>=0&&k<=NEW_DAYS};
 function lv(t){const e=$("live");e.textContent="";setTimeout(()=>e.textContent=t,50)}
 const prow=(f,sl)=>{const k=url(f);return `<div class="row pk" data-row="${esc(fk(f))}" style="--rc:${RC[f.region]||"#fff"}"><label class="pl"><input type="checkbox" data-k="${esc(k)}"${SEL.has(k)?" checked":""}><span class="bx" aria-hidden="true"></span><div><h3>${esc(f.name)}</h3>${f.note?`<p>${esc(tx(f.note))}</p>`:""}<div class="meta">${isNew(f)?'<i class="nw">'+tr("new")+'</i>':""}${sl&&f.lang?`<i class="l">${esc(LANG[f.lang]||f.lang)}</i>`:""}${f.cat?`<i class="l">${esc(cn(f.cat))}</i>`:""}${f.pts?`<i>${f.pts} ${tr("pts")}</i>`:""}<i>${esc(f.size)}</i>${f.ver?`<i>${esc(f.ver)}</i>`:""}${f.gv?`<i>${esc(tr("game",{v:f.gv}))}</i>`:""}<i>${esc(fd(f.date))}</i></div></div></label>
-<div class="act"><a class="dl" href="${esc(k)}"${f.mpath?` data-mp="${esc(f.mpath)}"`:""} download aria-label="${esc(tr("dlof",{n:f.name}))}">${tr("dl")}</a><button class="cp" data-u="${esc(GW?("#/r/"+fk(f)):k)}" aria-label="${esc(tr("cplk",{n:f.name}))}">${tr("link")}</button>${f.sha?`<button class="cp" data-h="${esc(f.sha)}" title="${esc(f.sha)}">SHA-256</button>`:""}</div></div>`};
+<div class="act"><a class="dl" href="${esc(GW?("#/r/"+fk(f)):k)}"${f.mpath?` data-mp="${esc(f.mpath)}"`:""} download aria-label="${esc(tr("dlof",{n:f.name}))}">${tr("dl")}</a><button class="cp" data-u="${esc(GW?("#/r/"+fk(f)):k)}" aria-label="${esc(tr("cplk",{n:f.name}))}">${tr("link")}</button>${f.sha?`<button class="cp" data-h="${esc(f.sha)}" title="${esc(f.sha)}">SHA-256</button>`:""}</div></div>`};
 const crumb=(...p)=>{p=p.slice(1);return p.length<2?"":`<nav class="crumb" aria-label="breadcrumb">${p.map((x,i)=>(i?"<span>/</span>":"")+x).join("")}</nav>`};
 const foot=()=>`<footer><div class="fl"><a href="#/guide">${tr("guide")}</a><a href="#/report">${esc(tr("report"))}</a><a href="#/about">${esc(tr("about"))}</a></div>${ok(SITE.contact)?esc(SITE.contact):""}${ADM()?"":`<button class="lk" type="button" data-ad="login" aria-label="${esc(tr("admin"))}" title="${esc(tr("admin"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`}</footer>`;
 const ok=u=>u&&!/ten-|\.\.\./.test(u),fd=d=>{const p=String(d||"").split("-");return["zh","ja"].includes(UL)?p.join("/"):p.reverse().join("/")},nz=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
@@ -1755,14 +1768,14 @@ function intro(){const have=ALL.filter(([id])=>cnt(id)),ds=FILES.map(f=>f.date).
  const topR=ALL.filter(([id])=>cnt(id)).slice(0,6);
  const stLb={Inazuma:0,Mondstadt:1,Liyue:2,Sumeru:9,Fontaine:10,Natlan:11};
  const stImgs=[["Inazuma",APP_SHOTS[0].u],["Mondstadt",APP_SHOTS[1].u],["Liyue",APP_SHOTS[2].u],["Sumeru",APP_SHOTS[9].u],["Fontaine",APP_SHOTS[10].u],["Natlan",APP_SHOTS[11].u]];
- const stage=`<div class="stage"><button class="stage-win" type="button" data-lb="0" aria-label="${esc(tr("app_sh"))}">${stImgs.map(([id,u])=>`<img class="${id==="Inazuma"?"on":""}" data-shi="${id}" src="${esc(u)}" alt="${esc(tr("app_sh"))} - ${esc(id)}" width="1164" height="750" decoding="async"${id==="Inazuma"?' fetchpriority="high"':' loading="lazy"'} onerror="this.style.display='none'">`).join("")}<span class="gz" aria-hidden="true">${GI.zoom}</span></button><aside class="stage-rail"><div class="st-panel"><div class="st-hd"><span>${esc(tr("files"))}</span><a class="st-all" href="#/files">${tr("allitems")} →</a></div><div class="st-list"><i class="st-ind" aria-hidden="true"></i>${topR.map(([id,n])=>`<a class="st-row${id==="Inazuma"?" on":""}" href="#/r/${id}" style="--rc:${RC[id]||"var(--accent)"}" data-rc="${RC[id]||""}"${id in stLb?` data-sh="${id}" data-lbi="${stLb[id]}"`:""}>${ricoEl(id)}<span class="st-nm">${esc(n)}</span><em>${cnt(id)}</em></a>`).join("")}</div></div><a class="st-app" href="#/app" aria-label="Electro Cat App - ${esc(tr("hn_app"))}"><img class="st-ava" src="ava-ec.jpg" alt="" width="40" height="40" decoding="async"><span class="st-app-tx"><b>Electro Cat App</b><span>${esc(tr("app_os"))}</span></span><span class="st-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></aside></div>`;
+ const stage=`<div class="stage"><button class="stage-win" type="button" data-lb="0" aria-label="${esc(tr("app_sh"))}">${stImgs.map(([id,u])=>`<img class="${id==="Inazuma"?"on":""}" data-shi="${id}" src="${esc(u)}" alt="${esc(tr("app_sh"))} - ${esc(id)}" width="1164" height="750" decoding="async"${id==="Inazuma"?' fetchpriority="high"':' loading="lazy"'} onerror="this.style.display='none'">`).join("")}<span class="gz" aria-hidden="true">${GI.zoom}</span></button><aside class="stage-rail"><div class="st-panel"><div class="st-hd"><span>${esc(tr("files"))}</span><a class="st-all" href="#/files">${tr("allitems")} →</a></div><div class="st-list"><i class="st-ind" aria-hidden="true"></i>${topR.map(([id,n])=>`<a class="st-row${id==="Inazuma"?" on":""}" href="#/r/${id}" style="--rc:${RC[id]||"var(--accent)"}" data-rc="${RC[id]||""}"${id in stLb?` data-sh="${id}" data-lbi="${stLb[id]}"`:""}>${ricoEl(id)}<span class="st-nm">${esc(n)}</span>${cnt(id)?`<em>${cnt(id)}</em>`:""}</a>`).join("")}</div></div><a class="st-app" href="#/app" aria-label="Electro Cat App - ${esc(tr("hn_app"))}"><img class="st-ava" src="ava-ec.jpg" alt="" width="40" height="40" decoding="async"><span class="st-app-tx"><b>Electro Cat App</b><span>${esc(tr("app_os"))}</span></span><span class="st-arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></aside></div>`;
  const ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  const icTop=C.slice(0,2).map(([h,k,d,p],idx)=>`<a class="ic pri" href="${h}"><div class="ic-hd"><span class="ic-meta"><span class="ic-n">0${idx+1}</span><i class="ic-i">${I(p)}</i></span><span class="ic-arr" aria-hidden="true">${ARW}</span></div><div class="ic-bd"><h3>${tr(k)}${k==="files"&&FILES.length?`<em>${tr("nfiles",{n:FILES.length})}</em>`:""}</h3><p>${tr(d)}</p></div></a>`).join("");
  const icSub=C.slice(2).map(([h,k,d,p],idx)=>`<a class="ic sub" href="${h}"><div class="ic-hd"><span class="ic-meta"><span class="ic-n">0${idx+3}</span><i class="ic-i">${I(p)}</i></span><span class="ic-go" aria-hidden="true">${ARW}</span></div><div class="ic-bd"><h3>${tr(k)}</h3><p>${tr(d)}</p></div></a>`).join("");
  return `<section class="hero"><div class="hero-copy"><h1>${tr("hero_t")} <span class="hero-brand">${esc(SITE.server)}</span></h1>
  <p class="hsub">${esc(tr("hsub",{s:SITE.server}))}</p>
  <div class="iact"><a class="go" href="#/files">${tr("enter")}</a><a class="gh" href="#/app">${tr("app")}</a>${ok(SITE.discord)?`<a class="dc-link" href="${esc(SITE.discord)}" target="_blank" rel="noopener">${DCI}<span>Discord ↗</span></a>`:""}</div>
- <p class="ifact">${esc(last?tr("ifact2",{n:FILES.length,m:have.length,d:fd(last)}):tr("ifact",{n:FILES.length,m:have.length}))}</p></div>${stage}</section>
+ ${FILES.length?`<p class="ifact">${esc(last?tr("ifact2",{n:FILES.length,m:have.length,d:fd(last)}):tr("ifact",{n:FILES.length,m:have.length}))}</p>`:""}</div>${stage}</section>
  <section class="ics"><div class="ics-hd"><h2 class="ih2">${tr("ic_h")}</h2></div><div class="ic-top">${icTop}</div><div class="ic-sub">${icSub}</div>
  <div class="ic-first"><a class="ic-pill" href="#/guide"><span>${tr("ic_first")}</span><b>${tr("ic_first2")} ${ARW}</b></a></div></section>`+foot()}
 
@@ -1864,6 +1877,7 @@ function render(){const R=route(),rk=q?"search":(R.p+":"+(R.i??R.s??"")),firstLo
  if(q)lv(tr("found",{n:document.querySelectorAll("#main .row").length}));
  if(!q&&R.k)focusRow(R.k);
  if(R.p==="app"&&!q)appRel();
+ if((q||R.p==="home"||R.p==="r")&&!MF_LOADED)ensureManifest();
  if(R.p==="intro"&&!q)requestAnimationFrame(()=>syncStInd(true));
  if(R.p==="r"&&!q)requestAnimationFrame(()=>syncLgInd());
  if(navigated||switchedLg){
@@ -1893,7 +1907,7 @@ async function dlZip(L){const list=L||[...SEL].map(u=>FILES.find(f=>url(f)===u))
  const upd=()=>{$("bn").textContent=tr("zipping",{n,m:list.length});b.textContent=Math.round(n/list.length*100)+"%"};upd();
  let signedMap=null;
  if(GW){try{signedMap=await gwSign(list.map(f=>f.mpath).filter(Boolean))}catch(e){$("bn").textContent=tr("x_zipfail",{l:""});lv(tr("x_loadfail"));b.disabled=false;setTimeout(syncBar,4000);return}}
- const w=async()=>{while(i<list.length){const f=list[i++];try{const du=(signedMap&&f.mpath)?signedMap[f.mpath]:url(f);const r=await fetch(du);if(!r.ok)throw 0;const data=new Uint8Array(await r.arrayBuffer());if(f.sha&&window.crypto&&crypto.subtle){const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");if(hx!==String(f.sha).toLowerCase())throw 0}items.push({name:fk(f),data,z:/\.zip$/i.test(f.file)?null:await deflate(data)})}catch(e){bad.push(f.name)}n++;upd()}};
+ const w=async()=>{while(i<list.length){const f=list[i++];try{let du=(signedMap&&f.mpath)?signedMap[f.mpath]:url(f);let r=await fetch(du);if(GW&&f.mpath&&r.status===403){const m2=await gwSign([f.mpath]);if(m2[f.mpath])r=await fetch(m2[f.mpath])}if(!r.ok)throw 0;const data=new Uint8Array(await r.arrayBuffer());if(f.sha&&window.crypto&&crypto.subtle){const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");if(hx!==String(f.sha).toLowerCase())throw 0}items.push({name:fk(f),data,z:/\.zip$/i.test(f.file)?null:await deflate(data)})}catch(e){bad.push(f.name)}n++;upd()}};
  await Promise.all(Array.from({length:Math.min(4,list.length)},w));
  if(items.length){const a=document.createElement("a");a.href=URL.createObjectURL(zipBlob(items));a.download=((ALL[route().i]||[])[0]||"kho")+"-tele.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  const bl=bad.slice(0,3).join(", ")+(bad.length>3?"…":""),msg=bad.length?(items.length?tr("x_zippart",{n:items.length,m:bad.length,l:bl}):tr("x_zipfail",{l:bl})):tr("done",{n:items.length});
@@ -1999,8 +2013,8 @@ const pulseRow=r=>{if(!r)return;r.classList.remove("pulse");void r.offsetWidth;r
 document.addEventListener("change",e=>{const sl=e.target.closest("select[data-rs]");if(sl){go("#/r/"+sl.value,true);return}const c=e.target.closest("input[data-k]");if(c){const rw=c.closest(".row.pk");if(c.checked){SEL.add(c.dataset.k);pulseRow(rw)}else{SEL.delete(c.dataset.k);if(rw){clearTimeout(rw._pt);rw.classList.remove("pulse")}}syncBar()}});
 let rpAt=0;if($("rp"))$("rp").addEventListener("mouseenter",()=>{if($("rp").offsetWidth<200||matchMedia("(prefers-reduced-motion:reduce)").matches)rpAt=Date.now()});
 document.addEventListener("click",e=>{const t=e.target;
- const lk=t.closest('a[href^="#/"]');if(lk){e.preventDefault();if(lk.matches(".st-row[data-sh]")&&!matchMedia("(hover:hover) and (pointer:fine)").matches&&!lk.classList.contains("on")){pickSt(lk.dataset.sh,lk.dataset.lbi,lk);if(lk.dataset.rc)setHorizon(lk.dataset.rc);return}if(lk.closest(".rpl")&&e.detail&&Date.now()-rpAt<280)return;go(lk.getAttribute("href"),true);return}
  const dd=t.closest("a.dl[download]");if(dd){if(GW&&dd.dataset.mp){e.preventDefault();dlOneGw(dd.dataset.mp,dd);return}if(new URL(dd.href,location.href).origin!==location.origin&&!/\.zip$/i.test(dd.href)){e.preventDefault();saveUrl(dd.href,decodeURIComponent(dd.href.split("/").pop()));return}}
+ const lk=t.closest('a[href^="#/"]');if(lk){e.preventDefault();if(lk.matches(".st-row[data-sh]")&&!matchMedia("(hover:hover) and (pointer:fine)").matches&&!lk.classList.contains("on")){pickSt(lk.dataset.sh,lk.dataset.lbi,lk);if(lk.dataset.rc)setHorizon(lk.dataset.rc);return}if(lk.closest(".rpl")&&e.detail&&Date.now()-rpAt<280)return;go(lk.getAttribute("href"),true);return}
  const okPop=el=>{if(el&&el.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)el.animate([{transform:"scale(1)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:220,easing:"cubic-bezier(.23,1,.32,1)"})};
  const hc=t.closest("[data-h],[data-t]");if(hc){const v=hc.dataset.h||hc.dataset.t,old=hc.textContent;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{hc.textContent=tr("copied");okPop(hc);lv(tr("copied2"));setTimeout(()=>hc.textContent=old,1500)}).catch(()=>prompt(tr("x_copyp"),v));return}
  const c=t.closest(".cp[data-u]");if(c){const u=new URL(c.dataset.u,location.href).href,old=c.textContent;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent=tr("copied");okPop(c);lv(tr("copied2"));setTimeout(()=>c.textContent=old,1500)}).catch(()=>prompt("Link:",u));return}
@@ -2042,13 +2056,20 @@ if(ulBtn&&ulPop){
  document.addEventListener("click",e=>{if(!ulBtn.contains(e.target)&&!ulPop.contains(e.target))tgUl(false)});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ulPop.classList.contains("on")){tgUl(false);ulBtn.focus()}});
 }
+const RER=()=>{if(route().p!=="edit")render()};
+let MF_LOADED=false,MF_P=null;
+function ensureManifest(){
+ if(MF_LOADED||MF_P)return MF_P;
+ MF_P=(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;MF_LOADED=true;try{localStorage.setItem("ec_manifest",JSON.stringify(m));localStorage.setItem("ec_manifest_at",String(Date.now()))}catch(e){}RER()}}).catch(e=>{console.error("[EC Manifest]",e);if(SITE.repo&&!FILES.length){FILES=[];RER();lv(tr("x_loadfail"))}}).finally(()=>{MF_P=null});
+ return MF_P;
+}
 try{
- const cm=localStorage.getItem("ec_manifest");if(cm){const d=fromManifest(JSON.parse(cm));if(d&&d.length)FILES=d}
+ const cm=localStorage.getItem("ec_manifest"),cAt=Number(localStorage.getItem("ec_manifest_at")||0);
+ if(cm){const d=fromManifest(JSON.parse(cm));if(d&&d.length){FILES=d;if(Date.now()-cAt<900000)MF_LOADED=true}}
  const cc=localStorage.getItem("ec_content");if(cc){applyContent(JSON.parse(cc))}
 }catch(e){}
 applyStatic();render();
-const RER=()=>{if(route().p!=="edit")render()};
-(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject()).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;try{localStorage.setItem("ec_manifest",JSON.stringify(m))}catch(e){}RER()}}).catch(()=>{if(SITE.repo&&!FILES.length){FILES=[];RER();lv(tr("x_loadfail"))}});
+if(!GW)ensureManifest();
 fetch(RAW+"content.json?t="+Math.floor(Date.now()/60000),{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(c=>{applyContent(c);try{localStorage.setItem("ec_content",JSON.stringify(c))}catch(e){}RER()}).catch(()=>{GL=1;RER()});
 let topBtn=document.getElementById("top-btn");
 if(!topBtn){topBtn=document.createElement("button");topBtn.id="top-btn";topBtn.className="top-btn";topBtn.type="button";topBtn.setAttribute("aria-label",tr("scroll_top"));topBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>';topBtn.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});document.body.appendChild(topBtn)}
