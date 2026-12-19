@@ -980,6 +980,7 @@ rfor:[`{n} file cho "{q}"`,`{n} files for "{q}"`,`Файлов: {n} по зап�
 nonef:[`Không tìm thấy file nào. Thử từ khoá ngắn hơn, ví dụ tên vùng hoặc "tổng".`,`No files found. Try a shorter keyword, such as a region name.`,`Файлы не найдены. Попробуйте более короткий запрос, например название региона.`,`Nenhum arquivo encontrado. Tente uma palavra mais curta, como o nome de uma região.`,`未找到文件。请尝试更短的关键词，例如地区名称。`,`ファイルが見つかりません。地域名など、短いキーワードでお試しください。`],
 found:[`{n} file tìm thấy`,`{n} files found`,`Найдено файлов: {n}`,`{n} arquivo(s) encontrado(s)`,`找到{n}个文件`,`{n}件のファイルが見つかりました`],
 home_lead:[`File tele dùng cho tool Unicore trên {s}. Chọn một mục bên dưới để xem và tải file.`,`Tele files for the Unicore tool on {s}. Pick a section below to browse and download.`,`Tele-файлы для инструмента Unicore на {s}. Выберите раздел ниже, чтобы просмотреть и скачать файлы.`,`Arquivos de tele para a ferramenta Unicore em {s}. Escolha uma seção abaixo para ver e baixar.`,`{s} 上 Unicore 工具使用的传送文件。请在下方选择一个分区，浏览并下载。`,`{s}で使うUnicoreツール用のワープファイルです。下のセクションを選んで閲覧・ダウンロードしてください。`],
+home_lead_aa:[`File tele dạng split cho tool Antiaddict trên {s}. Tải về, giải nén rồi bấm Import và chọn thư mục trong Antiaddict.`,`Split-format tele files for Antiaddict on {s}. Download, extract, then click Import and select the folder in Antiaddict.`,`Разделённые tele-файлы для Antiaddict на {s}. Скачайте, распакуйте, нажмите Import и выберите папку в Antiaddict.`,`Arquivos de tele no formato split para Antiaddict em {s}. Baixe, extraia, clique em Import e selecione a pasta no Antiaddict.`,`{s} 上 Antiaddict 使用的拆分格式传送文件。下载并解压后，在 Antiaddict 中点击 Import 选择文件夹。`,`{s}で使うAntiaddict用の分割ワープファイルです。ダウンロードして展開し、AntiaddictのImportからフォルダを選択してください。`],
 nfiles:[`{n} file`,`{n} files`,`Файлов: {n}`,`{n} arquivos`,`{n}个文件`,`{n}ファイル`],
 nlangs:[`{n} ngôn ngữ`,`{n} languages`,`языков: {n}`,`{n} idiomas`,`{n}种语言`,`{n}言語`],
 nofiles:[`Chưa có file nào trong mục này.`,`No files in this section yet.`,`В этом разделе пока нет файлов.`,`Ainda não há arquivos nesta seção.`,`此分区暂无文件。`,`このセクションにはまだファイルがありません。`],
@@ -1738,19 +1739,20 @@ function route(){const h=CUR,P={faq:"faq",app:"app",files:"home",guide:"guide",r
  if(h.startsWith("edit/guide/")){let t=h.slice(11);try{t=decodeURIComponent(t)}catch(e){}return{p:"edit",s:t}}if(h.startsWith("guide/")){let t=h.slice(6);try{t=decodeURIComponent(t)}catch(e){}return{p:"post",s:t}}if(P[h])return{p:P[h]};if(h===""||h==="/")return{p:"intro"};
  if(h.startsWith("r/")){let t=h.slice(2);try{t=decodeURIComponent(t)}catch(e){}const i=ALL.findIndex(x=>x[0]===t.split("/")[0]);if(i>=0)return{p:"r",i,k:t.includes("/")?t:""}}return{p:"nf"}}
 const gwErrCard=()=>`<section class="ed-card gw-err"><h3>${esc(tr("gw_err_t"))}</h3><p>${esc(tr("gw_err_p"))}</p><div class="hl"><button class="go" type="button" data-mf-retry="1" style="border:0;cursor:pointer;font-family:inherit">${esc(tr("retry"))}</button><a class="gh" href="#/app">${esc(tr("app"))}</a></div></section>`;
+const fmtBar=()=>`<div class="lg fmt-sw" role="group" aria-label="Format" style="margin:0 0 18px"><button class="seg${FMT==="unicore"?" on":""}" type="button" data-fmt="unicore" aria-pressed="${FMT==="unicore"}">Unicore</button><button class="seg${FMT==="antiaddict"?" on":""}" type="button" data-fmt="antiaddict" aria-pressed="${FMT==="antiaddict"}">Antiaddict</button></div>`;
 function home(){
  const act=ALL.filter(([id])=>cnt(id)),sn=ALL.filter(([id])=>!cnt(id)).map(a=>a[1]);
  const arr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
- if(!act.length&&MF_ERR)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1>`+gwErrCard()+foot();
- if(!act.length&&MF_P)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1><p class="lead">${tr("x_loading")}</p>`+foot();
- return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1><p class="lead">${esc(tr("home_lead",{s:SITE.server}))}</p><div class="grid">${act.map(([id,n],i)=>`<a class="card" href="#/r/${id}" style="--rc:${RC[id]||"#fff"}" data-rc="${RC[id]||""}"><span class="cnum" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="rcard-ic" aria-hidden="true">${ricoEl(id)}</span><span class="cnm">${esc(n)}</span><em>${tr("nfiles",{n:cnt(id)})}</em><span class="card-go" aria-hidden="true">${arr}</span></a>`).join("")}</div>${sn.length?`<p class="soonline"><b>${tr("soon")}:</b> ${esc(sn.join(", "))}</p>`:""}`+foot();
+ if(!act.length&&MF_ERR)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1>`+fmtBar()+gwErrCard()+foot();
+ if(!act.length&&MF_P)return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1>`+fmtBar()+`<p class="lead">${tr("x_loading")}</p>`+foot();
+ return crumb("<a href=\"#/\">Kho File Tele</a>")+`<h1>${tr("files")}</h1><p class="lead">${esc(tr(FMT==="antiaddict"?"home_lead_aa":"home_lead",{s:SITE.server}))}</p>`+fmtBar()+`<div class="grid">${act.map(([id,n],i)=>`<a class="card" href="#/r/${id}" style="--rc:${RC[id]||"#fff"}" data-rc="${RC[id]||""}"><span class="cnum" aria-hidden="true">${String(i+1).padStart(2,"0")}</span><span class="rcard-ic" aria-hidden="true">${ricoEl(id)}</span><span class="cnm">${esc(n)}</span><em>${tr("nfiles",{n:cnt(id)})}</em><span class="card-go" aria-hidden="true">${arr}</span></a>`).join("")}</div>${sn.length?`<p class="soonline"><b>${tr("soon")}:</b> ${esc(sn.join(", "))}</p>`:""}`+foot();
 }
 function region(i,k){const [id,n]=ALL[i],all=FILES.filter(f=>f.region===id);
  const ff=k&&FILES.find(f=>fk(f)===k);if(ff&&ff.lang)LS[id]=ff.lang;
  const langs=LORD.filter(l=>all.some(f=>f.lang===l)),lang=langs.includes(LS[id])?LS[id]:langs.includes(UL)?UL:langs[0],g=langs.length?all.filter(f=>f.lang===lang):all;
  const lgBar=langs.length>1?`<div class="lg" role="group" aria-label="${tr("lang")}"><i class="lg-ind" aria-hidden="true"></i>${langs.map(l=>`<button class="seg${l===lang?" on":""}" data-lg="${l}" aria-pressed="${l===lang}">${esc(LANG[l])}</button>`).join("")}</div>`:"";
  let h=crumb("<a href=\"#/\">Kho File Tele</a>","<a href=\"#/files\">"+tr("files")+"</a>",esc(n))+`<div class="reg-hd"><div class="reg-id"><span class="rh-ic" style="--rc:${RC[id]||"#fff"}" aria-hidden="true">${ricoEl(id)}</span><div class="reg-tx"><h1>${esc(n)}</h1><p class="reg-sub">${all.length?tr("nfiles",{n:all.length})+(langs.length>1?" · "+tr("nlangs",{n:langs.length}):""):(MF_P?tr("x_loading"):tr("nofiles"))}</p></div></div>${lgBar}</div>`;
- h+=RS(i);
+ h+=fmtBar()+RS(i);
  if(!all.length&&MF_ERR)return h+gwErrCard()+foot();
  [...new Set(g.map(f=>f.kind))].sort((a,b)=>ko(a)-ko(b)).forEach((k,idx)=>{const s=g.filter(f=>f.kind===k);
   h+=`<section class="blk"><div class="bh"><div class="bh-l"><div class="bh-t"><span class="bnum">${String(idx+1).padStart(2,"0")}</span><h2>${esc(kn(k))}</h2></div>${I18N["kd_"+k]?`<p>${esc(tr("kd_"+k))}</p>`:""}</div>${s.length>1?'<button class="sa" type="button">'+tr("selall")+'</button>':""}</div>${s.map(f=>prow(f)).join("")}</section>`});
@@ -1764,7 +1766,7 @@ function faq(){const A=ADM();
  const arw='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  return `<div class="faq-layout"><aside class="faq-rail"><div><h1>FAQ</h1><p class="lead">${tr("x_faq_lead")}</p></div>${A?'<div class="hl" style="margin:0"><button class="go" data-ad="faq-add" type="button">+ Thêm câu hỏi</button></div>':""}<div class="faq-side"><a class="faq-slk" href="#/guide"><span>${esc(tr("guide"))}</span>${arw}</a><a class="faq-slk" href="#/report"><span>${esc(tr("report"))}</span>${arw}</a></div></aside><div class="faq">${FAQ.map((x,i)=>`<details><summary><span class="fq-n">${String(i+1).padStart(2,"0")}</span><span class="fq-q">${esc(l10(x,"q"))}</span><span class="fq-tgl" aria-hidden="true">${pls}</span></summary><div class="fa">${faqFmt(l10(x,"a"))}</div>${A?`<div class="hl" style="margin:0 20px 18px"><button class="cp" data-ad="faq-edit" data-i="${i}" type="button">Sửa</button><button class="cp" data-ad="faq-tr" data-i="${i}" type="button">🌐 Dịch</button><button class="cp" data-ad="faq-up" data-i="${i}" type="button" aria-label="Lên">↑</button><button class="cp" data-ad="faq-down" data-i="${i}" type="button" aria-label="Xuống">↓</button><button class="cp" data-ad="faq-del" data-i="${i}" type="button">Xóa</button></div>`:""}</details>`).join("")}</div></div>`+foot()}
 function results(){const words=nz(q).split(/\s+/).filter(Boolean),r=FILES.filter(f=>{const hay=nz([f.name,tx(f.note),f.cat,rn(f.region),(ALL.find(x=>x[0]===f.region)||[])[2],kn(f.kind),(I18N["k_"+f.kind]||[])[0],LANG[f.lang]||""].join(" "));return words.every(w=>hay.includes(w))});
- let h=crumb("<a href=\"#/\">Kho File Tele</a>",tr("search"))+`<h1>${tr("results")}</h1><p class="lead">${esc(tr("rfor",{n:r.length,q}))}</p>`;
+ let h=crumb("<a href=\"#/\">Kho File Tele</a>",tr("search"))+`<h1>${tr("results")}</h1><p class="lead">${esc(tr("rfor",{n:r.length,q}))}</p>`+fmtBar();
  if(!r.length)return h+'<p class="none">'+esc(tr("nonef"))+'</p>'+foot();
  ALL.forEach(([id,n])=>{const g=r.filter(f=>f.region===id);if(g.length)h+=`<div class="kd">${ricoEl(id)}<a href="#/r/${id}">${esc(n)}</a></div>`+g.map(f=>prow(f,1)).join("")});
  return h+foot()}
@@ -1935,7 +1937,7 @@ async function dlZip(L){const list=L||[...SEL].map(u=>FILES.find(f=>url(f)===u))
  if(GW){try{signedMap=await gwSign(list.map(f=>f.mpath).filter(Boolean))}catch(e){$("bn").textContent=tr("x_zipfail",{l:""});lv(tr("x_loadfail"));b.disabled=false;setTimeout(syncBar,4000);return}}
  const w=async()=>{while(i<list.length){const f=list[i++];try{let du=(signedMap&&f.mpath)?signedMap[f.mpath]:url(f);let r=await fetch(du);if(GW&&f.mpath&&r.status===403){const m2=await gwSign([f.mpath]);if(m2[f.mpath])r=await fetch(m2[f.mpath])}if(!r.ok)throw 0;const data=new Uint8Array(await r.arrayBuffer());if(f.sha&&window.crypto&&crypto.subtle){const hx=[...new Uint8Array(await crypto.subtle.digest("SHA-256",data))].map(x=>x.toString(16).padStart(2,"0")).join("");if(hx!==String(f.sha).toLowerCase())throw 0}items.push({name:fk(f),data,z:/\.zip$/i.test(f.file)?null:await deflate(data)})}catch(e){bad.push(f.name)}n++;upd()}};
  await Promise.all(Array.from({length:Math.min(4,list.length)},w));
- if(items.length){const a=document.createElement("a");a.href=URL.createObjectURL(zipBlob(items));a.download=((ALL[route().i]||[])[0]||"kho")+"-tele.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ if(items.length){const a=document.createElement("a");a.href=URL.createObjectURL(zipBlob(items));a.download=((ALL[route().i]||[])[0]||"kho")+(FMT==="antiaddict"?"-antiaddict":"-tele")+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  const bl=bad.slice(0,3).join(", ")+(bad.length>3?"…":""),msg=bad.length?(items.length?tr("x_zippart",{n:items.length,m:bad.length,l:bl}):tr("x_zipfail",{l:bl})):tr("done",{n:items.length});
  $("bn").textContent=msg;lv(msg);b.disabled=false;setTimeout(syncBar,bad.length?7000:2500)}
 async function saveUrl(u,n){try{const r=await fetch(u);if(!r.ok)throw 0;const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){lv(tr("x_direct"));open(u,"_blank","noopener")}}
@@ -2025,11 +2027,11 @@ function classifyCtx(fn,folder,sibs){const own=classify(fn);if(!own.err||own.err
  if(own.err==="lang"||own.err==="region"){const bcp=squash(String(fn).replace(/\.(zip|rar)$/i,"")),items=matchLocalItems(bcp);if(items.length>1)return{err:"item"};if(items.length===1){const bhit=RKEYS.filter(([,a])=>a.some(k=>bcp.includes(k))).map(([id])=>id);if(bhit.length>1)return{err:"region"};return lang?{region:bhit.length===1?bhit[0]:(hit.length===1?hit[0]:items[0].region),lang,kind:"local"}:{err:"lang"}}}
  if(hit.length!==1)return own;
  return lang?{region:hit[0],lang,kind:"le"}:{err:"lang"}}
-function fromManifest(m){const day=String(m.version||"").slice(0,10),sib={},list=(m.files||[]).filter(x=>!isRemovedLang(x.path));
+function fromManifest(m,fmt=FMT){const day=String(m.version||"").slice(0,10),pref=fmt==="antiaddict"?"Data - Antiaddict/":"",sib={},list=(m.files||[]).filter(x=>!isRemovedLang(x.path)).map(x=>{const rp=String(x.path);return pref&&!/^data - antiaddict\//i.test(rp)?{...x,path:pref+rp}:x});
  list.forEach(x=>{const s=String(x.path).split("/"),d=s.slice(0,-1).join("/");(sib[d]=sib[d]||[]).push(s[s.length-1])});
  return list.map(x=>{const sg=String(x.path).split("/"),fn=sg[sg.length-1],c=classifyCtx(fn,sg[sg.length-2]||"",sib[sg.slice(0,-1).join("/")]||[]),kb=Math.max(1,Math.round((x.size||0)/1024));
   const un=c.err?{region:"Unofficial",kind:"Other",lang:"",note:"x_manote"}:{...c,note:""};
-  return{...un,mpath:String(x.path),file:(sg[0].toLowerCase()==="data"&&sg.length>1?sg.slice(1):sg).join("/"),name:fn.replace(/\.zip$/i,""),pts:+(x.pts??x.points??x.count)||0,size:kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB",bytes:x.size||0,date:String(x.updated||m.version||"").slice(0,10),cat:"",ver:"",gv:SITE.gameVer,sha:x.sha256||"",url:(GW?(GW+"/web/dl/"):RAW)+sg.map(encodeURIComponent).join("/")}})}
+  return{...un,mpath:String(x.path),file:((sg[0].toLowerCase()==="data"||sg[0].toLowerCase()==="data - antiaddict")&&sg.length>1?sg.slice(1):sg).join("/"),name:fn.replace(/\.zip$/i,""),pts:+(x.pts??x.points??x.count)||0,size:kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB",bytes:x.size||0,date:String(x.updated||m.version||"").slice(0,10),cat:"",ver:"",gv:SITE.gameVer,sha:x.sha256||"",url:(GW?(GW+"/web/dl/"):RAW)+sg.map(encodeURIComponent).join("/")}})}
 let PILLNAV=false;
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".post a.ch-pill");if(!a||!/^#\//.test(a.getAttribute("href")||""))return;const R=route();if(R.p!=="post")return;const g=gfind(R.s);if(!g)return;setCurGuide(R.s,gT(g));PILLNAV=true;setTimeout(()=>{PILLNAV=false},400)},true);
 function go(h,push){if(!PILLNAV){try{sessionStorage.removeItem("ec_cg")}catch(e){}}PILLNAV=false;CUR=String(h).replace(/^#\/?/,"");SEL.clear();q="";$("sq").value="";if(push){try{history.pushState(null,"",h)}catch(e){}}render();if(!route().k)scrollTo(0,0);const h1=document.querySelector("#main h1");if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}}
@@ -2046,7 +2048,8 @@ document.addEventListener("click",e=>{const t=e.target;
  const c=t.closest(".cp[data-u]");if(c){const u=new URL(c.dataset.u,location.href).href,old=c.textContent;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent=tr("copied");okPop(c);lv(tr("copied2"));setTimeout(()=>c.textContent=old,1500)}).catch(()=>prompt("Link:",u));return}
  const g=t.closest(".seg[data-lg]");if(g){const cur=g.closest(".lg")?.querySelector(".seg.on");prevLg=cur?{l:cur.offsetLeft,t:cur.offsetTop,w:cur.offsetWidth,h:cur.offsetHeight}:null;LS[ALL[route().i][0]]=g.dataset.lg;try{localStorage.setItem("tl",JSON.stringify(LS))}catch(e){}SEL.clear();render();return}
  const a=t.closest(".sa");if(a){const bs=[...a.closest(".blk").querySelectorAll("input[data-k]")],on=!bs.every(x=>x.checked);let di=0;bs.forEach(x=>{const was=x.checked;x.checked=on;on?SEL.add(x.dataset.k):SEL.delete(x.dataset.k);const rw=x.closest(".row.pk");if(on&&!was&&rw){const d=Math.min(di*52,340);di++;if(d)setTimeout(()=>{if(x.checked)pulseRow(rw)},d);else pulseRow(rw)}else if(!on&&rw){clearTimeout(rw._pt);rw.classList.remove("pulse")}});syncBar();return}
- if(t.closest("[data-mf-retry]")){MF_ERR="";MF_LOADED=false;TS_LOAD=null;GW_SESS=null;try{sessionStorage.removeItem("ec_ws")}catch(e){}ensureManifest();render();return}
+ const fm=t.closest(".seg[data-fmt]");if(fm){const nf=fm.dataset.fmt==="antiaddict"?"antiaddict":"unicore";if(nf!==FMT){FMT=nf;try{localStorage.setItem("ec_fmt",FMT)}catch(x){}SEL.clear();MF_ERR="";MF_P=null;const ck=MF_KEY(FMT),ca=Number(localStorage.getItem(ck+"_at")||0),hit=MF_MEM[FMT];if(hit&&hit.length){FILES=hit;MF_LOADED=Date.now()-ca<900000}else{FILES=[];MF_LOADED=false;try{const cm=localStorage.getItem(ck);if(cm){const d=fromManifest(JSON.parse(cm),FMT);if(d.length){MF_MEM[FMT]=d;FILES=d;MF_LOADED=Date.now()-ca<900000}}}catch(x){}}if(!MF_LOADED)ensureManifest();render()}return}
+ if(t.closest("[data-mf-retry]")){MF_ERR="";MF_LOADED=false;MF_P=null;delete MF_MEM[FMT];try{localStorage.removeItem(MF_KEY(FMT));localStorage.removeItem(MF_KEY(FMT)+"_at")}catch(x){}TS_LOAD=null;GW_SESS=null;try{sessionStorage.removeItem("ec_ws")}catch(e){}ensureManifest();render();return}
  if(t.closest("#bx")){SEL.clear();document.querySelectorAll("input[data-k]").forEach(x=>x.checked=false);syncBar();return}
  if(t.closest("#bz"))dlZip()});
 const sq=$("sq"),sqClr=$("sq-clr");sq.oninput=()=>{q=sq.value.trim();if(sqClr)sqClr.hidden=!sq.value;render();if(q)scrollTo(0,0)};
@@ -2084,16 +2087,20 @@ if(ulBtn&&ulPop){
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ulPop.classList.contains("on")){tgUl(false);ulBtn.focus()}});
 }
 const RER=()=>{if(route().p!=="edit")render()};
+const MF_KEY=f=>f==="antiaddict"?"ec_manifest_aa":"ec_manifest";
+let FMT=(()=>{try{return localStorage.getItem("ec_fmt")==="antiaddict"?"antiaddict":"unicore"}catch(e){return "unicore"}})(),MF_MEM={};
 let MF_LOADED=false,MF_P=null,MF_ERR="";
 function ensureManifest(){
+ const fmt=FMT;
  if(MF_LOADED||MF_P)return MF_P;
  MF_ERR="";
- MF_P=(GW?gwFetch("/web/manifest.json"):fetch(RAW+"manifest.json",{cache:"no-cache"})).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(m=>{const d=fromManifest(m);if(d.length){FILES=d;MF_LOADED=true;MF_ERR="";try{localStorage.setItem("ec_manifest",JSON.stringify(m));localStorage.setItem("ec_manifest_at",String(Date.now()))}catch(e){}RER()}}).catch(e=>{console.error("[EC Manifest]",e);MF_ERR=(e&&e.message)||"error";if(SITE.repo&&!FILES.length){FILES=[];lv(tr("x_loadfail"))}RER()}).finally(()=>{MF_P=null});
+ const req=GW?gwFetch(fmt==="antiaddict"?"/web/antiaddict/manifest.json":"/web/manifest.json"):fetch(RAW+(fmt==="antiaddict"?"Data%20-%20Antiaddict/manifest.json":"manifest.json"),{cache:"no-cache"});
+ MF_P=req.then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(m=>{const d=fromManifest(m,fmt);if(d.length){MF_MEM[fmt]=d;try{localStorage.setItem(MF_KEY(fmt),JSON.stringify(m));localStorage.setItem(MF_KEY(fmt)+"_at",String(Date.now()))}catch(e){}if(FMT===fmt){FILES=d;MF_LOADED=true;MF_ERR="";RER()}}}).catch(e=>{console.error("[EC Manifest]",e);if(FMT===fmt){MF_ERR=(e&&e.message)||"error";if(SITE.repo&&!FILES.length){FILES=[];lv(tr("x_loadfail"))}RER()}}).finally(()=>{if(FMT===fmt)MF_P=null});
  return MF_P;
 }
 try{
- const cm=localStorage.getItem("ec_manifest"),cAt=Number(localStorage.getItem("ec_manifest_at")||0);
- if(cm){const d=fromManifest(JSON.parse(cm));if(d&&d.length){FILES=d;if(Date.now()-cAt<900000)MF_LOADED=true}}
+ const ck=MF_KEY(FMT),cm=localStorage.getItem(ck),cAt=Number(localStorage.getItem(ck+"_at")||0);
+ if(cm){const d=fromManifest(JSON.parse(cm),FMT);if(d&&d.length){MF_MEM[FMT]=d;FILES=d;if(Date.now()-cAt<900000)MF_LOADED=true}}
  const cc=localStorage.getItem("ec_content");if(cc){applyContent(JSON.parse(cc))}
 }catch(e){}
 applyStatic();render();
@@ -2334,7 +2341,7 @@ window.addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(onScro
   if(instant||red()){ind.offsetHeight;ind.style.transition=""}
  };
  syncLgInd=()=>{
-  const lg=document.querySelector("#main .lg"),ind=lg&&lg.querySelector(".lg-ind"),act=lg&&lg.querySelector(".seg.on");
+  const lg=document.querySelector("#main .lg:not(.fmt-sw)"),ind=lg&&lg.querySelector(".lg-ind"),act=lg&&lg.querySelector(".seg.on");
   if(!lg||!ind||!act){prevLg=null;return}
   const snap=(r,inst)=>{if(inst)ind.style.transition="none";ind.style.width=r.w+"px";ind.style.height=r.h+"px";ind.style.transform=`translate3d(${r.l}px,${r.t}px,0)`;ind.style.opacity="1";if(inst){ind.offsetHeight;ind.style.transition=""}};
   const dst={l:act.offsetLeft,t:act.offsetTop,w:act.offsetWidth,h:act.offsetHeight};
